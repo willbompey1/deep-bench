@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Bench</title>
+<meta name="claude:search" content="Deep Bench is a daily sports trivia game where rarer correct answers gain more yards. Each day has seven broad prompts, mostly American sports, with 25 seconds to name a valid answer for each, and every answer moves a football down an animated field toward a touchdown. Dark night-game look with a drive chart, play clock and shareable result. A rare-answer quiz in the style of Krillion, with daily lineups and unlimited practice.">
+<meta name="description" content="Daily sports trivia. Seven prompts, 25 seconds each. Obvious answers gain 2 yards, deep cuts gain 15. Drive 75 yards to score.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1510;--band:#0d1c15;--panel:#112219;--panel2:#162c21;--line:#24423a;--ink:#eef4ef;--dim:#9db6a8;--g1:#2b7a46;--g2:#277041;--ez:#d8392b;--ezown:#17492e;--los:#3d8bff;--ltg:#ffd23f;
+--t0:#e6ece8;--t1:#5fb4ff;--t2:#ffd23f;--t3:#ff9a3c;--t4:#ff4f6a;--disp:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);line-height:1.05;margin:0;font-weight:800}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ltg);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(16px,4vw)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.mark{display:flex;align-items:center;gap:10px}
+.mark h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;letter-spacing:.01em}
+.mark svg{width:34px;height:22px;flex:none}
+.mark small{color:var(--dim);font-size:15px;display:block;margin-top:2px}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.ghost:hover{border-color:var(--dim)}
+</style>
+<header class="wrap bar-top">
+ <div class="mark">
+  <svg viewBox="0 0 34 22" aria-hidden="true"><ellipse cx="17" cy="11" rx="16" ry="10" fill="#8a4a22"/><path d="M5 11h24" stroke="#fff" stroke-width="1.6"/><path d="M12 8v6M15 8v6M18 8v6M21 8v6" stroke="#fff" stroke-width="1.4"/></svg>
+  <div><h1>Deep Bench</h1><small id="tag">Daily sports trivia where the deep cut gains the most yards</small></div>
+ </div>
+ <button class="ghost" id="homeBtn" hidden>Menu</button>
+</header>
+
+<style>
+.hero{background:radial-gradient(ellipse 70% 90% at 50% -30%,rgba(255,250,220,.16),transparent 70%),var(--band);border-block:1px solid #15291f;padding-block:clamp(16px,3vw,30px)}
+.field{position:relative;height:clamp(170px,28vw,300px);border:3px solid rgba(255,255,255,.9);border-radius:6px;overflow:hidden;background:var(--g1);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ez{position:absolute;top:0;bottom:0;width:8.3333%;display:grid;place-items:center;overflow:hidden}
+.ez span{font:900 clamp(14px,2.8vw,30px)/1 var(--disp);letter-spacing:.12em;color:rgba(255,255,255,.92);white-space:nowrap}
+.ez-own{left:0;background:var(--ezown);border-right:2px solid #fff}
+.ez-own span{transform:rotate(-90deg)}
+.ez-opp{right:0;background:var(--ez);border-left:2px solid #fff}
+.ez-opp span{transform:rotate(90deg)}
+.ez-opp.td{animation:td 1s ease-in-out 3}
+@keyframes td{50%{background:#ffd23f}}
+.play{position:absolute;top:0;bottom:0;left:8.3333%;width:83.3333%;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 2px,transparent 2px 5%),repeating-linear-gradient(90deg,var(--g1) 0 10%,var(--g2) 10% 20%)}
+.play::before,.play::after{content:'';position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 1%)}
+.play::before{top:34%}.play::after{top:63%}
+.num{position:absolute;font:800 clamp(12px,2vw,22px)/1 var(--disp);color:rgba(255,255,255,.8);transform:translateX(-50%)}
+.num.b{bottom:5%}.num.t{top:5%;transform:translateX(-50%) rotate(180deg)}
+.los,.ltg{position:absolute;top:0;bottom:0;width:3px;transform:translateX(-50%);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.los{background:var(--los);box-shadow:0 0 8px rgba(61,139,255,.7)}
+.ltg{background:var(--ltg);box-shadow:0 0 8px rgba(255,210,63,.7)}
+.seg{position:absolute;height:6.5%;border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.seg b{position:absolute;left:5px;top:50%;transform:translateY(-50%);font:800 clamp(10px,1.4vw,14px)/1 var(--disp);color:#0a1510}
+.seg.zero{width:10px!important;height:10px;border-radius:50%;background:#d7dfda;transform:translate(-50%,0)}
+.ball{position:absolute;width:clamp(22px,3vw,34px);aspect-ratio:34/22;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.2,.8,.2,1),top .5s ease;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));z-index:2}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.hud div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hud small{display:block;color:var(--dim);font-size:14px}
+.hud strong{font:800 clamp(22px,3.4vw,32px)/1.05 var(--disp)}
+@media(max-width:560px){.hud{gap:6px}.hud div{padding:8px}.hud small{font-size:13px}.hud strong{font-size:18px}}
+</style>
+<section class="hero" aria-label="Field">
+ <div class="wrap">
+  <div class="field" id="field">
+   <div class="ez ez-own"><span>DEEP</span></div>
+   <div class="play"></div>
+   <div class="ez ez-opp" id="ezOpp"><span>BENCH</span></div>
+   <div id="nums"></div>
+   <div id="drive"></div>
+   <div class="los" id="los"></div>
+   <div class="ltg" id="ltg"></div>
+   <svg class="ball" id="ball" viewBox="0 0 34 22" aria-hidden="true"><ellipse cx="17" cy="11" rx="16" ry="10" fill="#8a4a22"/><ellipse cx="13" cy="7" rx="8" ry="3" fill="#a9622f"/><path d="M5 11h24" stroke="#fff" stroke-width="1.6"/><path d="M12 8v6M15 8v6M18 8v6M21 8v6" stroke="#fff" stroke-width="1.4"/></svg>
+  </div>
+  <div class="hud" aria-live="polite">
+   <div><small>Ball on</small><strong id="hSpot">Own 25</strong></div>
+   <div><small>Yards</small><strong id="hYds">0</strong></div>
+   <div><small>Drive</small><strong id="hStat">Kickoff</strong></div>
+   <div><small>Play</small><strong id="hPlay">0 of 7</strong></div>
+  </div>
+ </div>
+</section>
+
+<style>
+main{padding-block:28px 56px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3.6vw,32px)}
+.row-btn{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.go{background:var(--ltg);color:#1c1600;border:0;border-radius:999px;padding:13px 24px;font-weight:700;font-size:18px;min-height:52px}
+.go:hover{filter:brightness(1.06)}
+.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:12px 22px;font-weight:600;min-height:52px}
+.muted{color:var(--dim)}
+.small{font-size:15px}
+</style>
+<main class="wrap">
+
+<style>
+#home{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+#home h2{font-size:clamp(34px,5vw,48px)}
+#homeSub{margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+.stats div{background:var(--panel2);border-radius:10px;padding:10px;text-align:center}
+.stats strong{display:block;font:800 30px/1 var(--disp)}
+.stats small{color:var(--dim);font-size:13px}
+.ladder h3{font-size:24px;margin-bottom:10px}
+.rung{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.4em;align-items:center;gap:10px;padding:5px 0}
+.rung b{font-weight:600;font-size:16px}
+.rung i{display:block;height:12px;border-radius:6px}
+.rung span{font:800 20px/1 var(--disp);text-align:right}
+.how{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.how summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.how ul{margin:4px 0 0;padding-left:1.2em;color:var(--dim);columns:2 22em;column-gap:40px}
+.how li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:760px){#home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="home" class="card">
+ <div>
+  <h2 id="homeTitle">Today&rsquo;s lineup</h2>
+  <p id="homeSub" class="muted">Seven prompts, the same for everyone today.</p>
+  <div class="row-btn">
+   <button class="go" id="playDaily">Play today&rsquo;s lineup</button>
+   <button class="alt" id="playPractice">Practice round</button>
+  </div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="ladder">
+  <h3>Yards per answer</h3>
+  <div id="ladder"></div>
+  <p class="muted small" style="margin:10px 0 0">You start at your own 25. Gain 75 yards in seven plays to score.</p>
+ </div>
+ <details class="how">
+  <summary>How to play</summary>
+  <ul>
+   <li>Every prompt has a fixed list of right answers, often 30 or more. Each answer is tagged with a tier, from Household Name (2 yards) to Practice Squad (15 yards).</li>
+   <li>Type an answer and press Enter. Wrong guesses cost nothing but clock, so keep firing until time runs out.</li>
+   <li>Your first right answer locks in. The obvious answer is safe but barely moves the ball.</li>
+   <li>Small typos are forgiven. Last names work for people when only one person on the list has that name.</li>
+   <li>The daily lineup changes at midnight your time. Practice rounds are unlimited and don&rsquo;t touch your stats.</li>
+   <li>After each round, open any prompt in the recap to see its whole answer list by tier.</li>
+  </ul>
+ </details>
+</section>
+
+<style>
+#game .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;color:var(--dim)}
+.clock{display:flex;align-items:baseline;gap:8px}
+.clock small{color:var(--dim);font-size:14px}
+#secs{font:900 40px/1 var(--disp);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+#secs.low{color:var(--t4)}
+#q{font-size:clamp(30px,5.4vw,48px);margin:14px 0 4px;max-width:24ch}
+#qn{margin:0}
+.tbar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:16px 0}
+.tbar i{display:block;height:100%;width:100%;background:var(--ltg)}
+.tbar i.low{background:var(--t4)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+#guess{flex:1 1 240px;font:600 19px/1.2 Barlow,sans-serif;padding:14px 18px;border-radius:999px;border:2px solid var(--line);background:#f4f8f5;color:#0a1510;min-height:54px}
+#guess:focus{outline:none;border-color:var(--ltg);box-shadow:0 0 0 4px rgba(255,210,63,.25)}
+#guess.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#fb{min-height:1.6em;margin:12px 0 0;font-weight:600}
+#fb.bad{color:#ffb3ab}
+#pass{background:none;border:0;color:var(--dim);text-decoration:underline;min-height:44px;padding:0 4px}
+.reveal{border-radius:12px;padding:18px 20px;color:#0a1510;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;margin-top:16px}
+.reveal h3{font-size:clamp(26px,4.4vw,36px)}
+.reveal p{margin:0;grid-column:1}
+.reveal .yd{grid-column:2;grid-row:1/span 3;font:900 clamp(40px,7vw,60px)/.9 var(--disp);text-align:right}
+.reveal .yd small{display:block;font-size:.34em;font-weight:800}
+.reveal.none{background:var(--panel2);color:var(--ink)}
+#next{margin-top:16px}
+</style>
+<section id="game" class="card" hidden>
+ <div class="meta">
+  <div><span class="chip" id="cat"></span> <span class="muted small" id="pos"></span></div>
+  <div class="clock" id="clockBox"><small>Play clock</small><span id="secs">25</span></div>
+ </div>
+ <h2 id="q"></h2>
+ <p id="qn" class="muted small"></p>
+ <div id="ask">
+  <div class="tbar"><i id="barI"></i></div>
+  <form id="f" autocomplete="off">
+   <input id="guess" name="guess" type="text" autocapitalize="words" spellcheck="false" aria-label="Your answer" placeholder="Type an answer">
+   <button class="go" type="submit">Snap it</button>
+  </form>
+  <p id="fb" role="status" aria-live="polite"></p>
+  <button id="pass" type="button">Punt on this one</button>
+ </div>
+ <div id="rev" hidden>
+  <div class="reveal" id="revBox"></div>
+  <button class="go" id="next">Next play</button>
+ </div>
+</section>
+
+<style>
+#done .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+#total{font:900 clamp(68px,13vw,120px)/.86 var(--disp)}
+#total small{font-size:.32em;color:var(--dim);margin-left:6px}
+#rank{font-size:clamp(30px,5vw,46px);color:var(--ltg);text-align:right}
+.share{background:var(--panel2);border-radius:12px;padding:16px 18px;margin:22px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.share pre{margin:0;font:600 16px/1.5 Barlow,sans-serif;white-space:pre-wrap}
+.recap{display:grid;gap:8px;margin-top:10px}
+.rc{background:var(--panel2);border-radius:10px;padding:12px 16px}
+.rc .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rc h4{margin:0;font-size:17px;font-weight:600}
+.rc .you{margin:2px 0 0}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:14px;font-weight:700;color:#0a1510;white-space:nowrap}
+.rc summary{cursor:pointer;color:var(--dim);font-size:15px;min-height:40px;display:flex;align-items:center}
+.rc dl{margin:4px 0 6px;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:6px 14px;font-size:15px}
+.rc dt{font-weight:700}
+.rc dd{margin:0;color:var(--dim)}
+@media(max-width:560px){.rc dl{grid-template-columns:minmax(0,1fr)}.rc dd{margin-bottom:6px}#rank{text-align:left}}
+</style>
+<section id="done" class="card" hidden>
+ <div class="head">
+  <div><p class="muted small" id="doneLabel" style="margin:0 0 6px"></p><div id="total"></div></div>
+  <h2 id="rank"></h2>
+ </div>
+ <div class="share">
+  <pre id="shareTxt"></pre>
+  <button class="go" id="copy">Copy result</button>
+ </div>
+ <h3 style="font-size:28px">The film room</h3>
+ <p class="muted small" style="margin:2px 0 0">Open any prompt to see every answer on its list, by tier.</p>
+ <div class="recap" id="recap"></div>
+ <p class="muted" id="nextIn"></p>
+ <div class="row-btn">
+  <button class="go" id="again">Practice round</button>
+  <button class="alt" id="toMenu">Back to menu</button>
+ </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid #15291f;color:var(--dim);font-size:14px;padding-block:22px}
+footer p{margin:0 0 6px}
+</style>
+<footer><div class="wrap">
+ <p>An unofficial fan game inspired by rare-answer trivia. Not affiliated with any league, team or event.</p>
+ <p>Answer lists are checked through the dates printed on each prompt. Spot a missing answer? Tell whoever sent you the link.</p>
+</div></footer>
+
+<script>
+/* DEEP BENCH question bank, v2
+   Each prompt:
+     id  unique, never reuse (saved results point at it)
+     c   category chip
+     q   the prompt
+     n   optional note shown under the prompt (date windows etc.)
+     p   true if answers are people (last names work when unique)
+     t   five tier strings, most common first. Entries split by ";".
+         Inside an entry, "|" adds aliases. "City ^Nickname" means the
+         nickname alone works, and the city alone works if no other
+         answer on the list shares it.
+     x   trap answers that are wrong for a reason worth showing.
+   Tiers (yards): Household Name 2, Starter 5, Role Player 9,
+                  Deep Bench 12, Practice Squad 15.
+   House rule: every prompt needs at least 18 answers.
+*/
+const BANK = [
+/* ---------------- team names, past and present ---------------- */
+{id:'nfl-names',c:'NFL',q:'Name an NFL team nickname, past or present',t:[
+ 'Dallas ^Cowboys;New England ^Patriots|boston patriots;Green Bay ^Packers;Kansas City ^Chiefs;Pittsburgh ^Steelers;San Francisco ^49ers|niners|forty niners',
+ 'Philadelphia ^Eagles;New York ^Giants;Chicago ^Bears;Denver ^Broncos;Seattle ^Seahawks;Buffalo ^Bills;Baltimore ^Ravens;Miami ^Dolphins;Las Vegas ^Raiders|oakland raiders|los angeles raiders;Detroit ^Lions',
+ 'New York ^Jets;Minnesota ^Vikings;Los Angeles ^Rams|st louis rams|cleveland rams;Cleveland ^Browns;New Orleans ^Saints;Indianapolis ^Colts|baltimore colts;Tampa Bay ^Buccaneers|bucs;Atlanta ^Falcons;Cincinnati ^Bengals;Los Angeles ^Chargers|san diego chargers;Arizona ^Cardinals|st louis cardinals|chicago cardinals|phoenix cardinals;Carolina ^Panthers;Washington ^Commanders|washington football team|redskins|washington redskins',
+ 'Jacksonville ^Jaguars|jags;Tennessee ^Titans|new york titans|titans of new york;Houston ^Texans|dallas texans;Houston ^Oilers|tennessee oilers;Phil-Pitt ^Steagles;Decatur ^Staleys|chicago staleys;Canton ^Bulldogs|cleveland bulldogs|new york bulldogs;Boston ^Yanks|new york yanks',
+ 'Card-Pitt|card pitt|carpets;Frankford ^Yellow Jackets;Pottsville ^Maroons|kenosha maroons;Duluth ^Eskimos;Providence ^Steam Roller|steamroller|steam rollers;Portsmouth ^Spartans;Columbus ^Panhandles;Akron ^Pros|hammond pros;Rochester ^Jeffersons;Rock Island ^Independents;Staten Island ^Stapletons;Racine ^Legion;Racine ^Tornadoes;Milwaukee ^Badgers;Minneapolis ^Red Jackets;Brooklyn ^Dodgers|brooklyn tigers;St. Louis ^Gunners;Dayton ^Triangles;Tonawanda ^Kardex;Evansville ^Crimson Giants;Muncie ^Flyers;Oorang ^Indians;Detroit ^Heralds;Hartford ^Blues'],
+ x:{'dons|los angeles dons|browns aafc|hornets|chicago hornets':'An AAFC team, not the NFL.','argonauts|roughriders|tiger cats|alouettes':'That’s the CFL.','generals|new jersey generals|gamblers|stallions':'That’s the USFL.'}},
+
+{id:'mlb-names',c:'MLB',q:'Name an MLB team nickname, past or present',t:[
+ 'New York ^Yankees;Boston ^Red Sox;Los Angeles ^Dodgers|brooklyn dodgers;Chicago ^Cubs;St. Louis ^Cardinals|saint louis cardinals|cards',
+ 'San Francisco ^Giants|new york giants;New York ^Mets;Atlanta ^Braves|boston braves|milwaukee braves;Houston ^Astros;Philadelphia ^Phillies;Chicago ^White Sox;Detroit ^Tigers;Seattle ^Mariners;Toronto ^Blue Jays|jays',
+ 'Texas ^Rangers;Baltimore ^Orioles;Cleveland ^Guardians;Cincinnati ^Reds;San Diego ^Padres;Milwaukee ^Brewers;Pittsburgh ^Pirates;Minnesota ^Twins;Arizona ^Diamondbacks|dbacks|d backs;Kansas City ^Royals;Athletics|as|oakland athletics|philadelphia athletics|kansas city athletics|oakland as;Tampa Bay ^Rays;Miami ^Marlins|florida marlins;Colorado ^Rockies;Washington ^Nationals|nats;Los Angeles ^Angels|anaheim angels|california angels;Montreal ^Expos;Cleveland ^Indians',
+ 'Washington ^Senators;Tampa Bay ^Devil Rays;Houston ^Colt .45s|colt 45s|colt 45;St. Louis ^Browns;Seattle ^Pilots;New York ^Highlanders;Brooklyn ^Robins;Cleveland ^Naps',
+ 'Brooklyn ^Superbas;Brooklyn ^Bridegrooms|grooms;Boston ^Beaneaters;Boston ^Doves;Boston ^Bees;Cleveland ^Spiders;Boston ^Americans;Chicago ^Orphans;Boston ^Rustlers;Pittsburgh ^Alleghenys;St. Louis ^Perfectos;Philadelphia ^Quakers;Cincinnati ^Red Stockings|boston red stockings;Providence ^Grays'],
+ x:{'yankees of the minors|bisons|mud hens|durham bulls|bulls':'A minor league team.','monarchs|kansas city monarchs|grays homestead|homestead grays|crawfords':'A Negro Leagues team. Great history, different list.'}},
+
+{id:'nba-names',c:'NBA',q:'Name an NBA team nickname, past or present',t:[
+ 'Los Angeles ^Lakers|minneapolis lakers;Boston ^Celtics;Chicago ^Bulls;Golden State ^Warriors|philadelphia warriors|san francisco warriors;New York ^Knicks',
+ 'Miami ^Heat;San Antonio ^Spurs;Cleveland ^Cavaliers|cavs;Philadelphia ^76ers|sixers;Dallas ^Mavericks|mavs;Houston ^Rockets|san diego rockets;Phoenix ^Suns;Brooklyn ^Nets|new jersey nets',
+ 'Denver ^Nuggets;Milwaukee ^Bucks;Detroit ^Pistons|fort wayne pistons;Oklahoma City ^Thunder|okc;Toronto ^Raptors;Los Angeles ^Clippers|san diego clippers;Orlando ^Magic;Portland ^Trail Blazers|blazers;Utah ^Jazz|new orleans jazz;Atlanta ^Hawks|st louis hawks;Sacramento ^Kings|kansas city kings;Seattle ^SuperSonics|sonics',
+ 'Memphis ^Grizzlies|vancouver grizzlies;Indiana ^Pacers;Minnesota ^Timberwolves|wolves;New Orleans ^Pelicans;Charlotte ^Hornets;Washington ^Wizards;Charlotte ^Bobcats;Washington ^Bullets|baltimore bullets|capital bullets;Cincinnati ^Royals|rochester royals;Buffalo ^Braves',
+ 'Syracuse ^Nationals;Chicago ^Zephyrs;Chicago ^Packers|anderson packers;Chicago ^Stags;Washington ^Capitols;Indianapolis ^Olympians;Pittsburgh ^Ironmen;Toronto ^Huskies;Providence ^Steamrollers;St. Louis ^Bombers;Cleveland ^Rebels;Detroit ^Falcons;Tri-Cities ^Blackhawks|tri cities blackhawks;Indianapolis ^Jets'],
+ x:{'pipers|squires|colonels|spirits of st louis|spirits|condors|stars|floridians|virginia squires|kentucky colonels':'An ABA team that never joined the NBA.','globetrotters|harlem globetrotters|generals|washington generals':'Not an NBA team.'}},
+
+{id:'nhl-names',c:'NHL',q:'Name an NHL team nickname, past or present',t:[
+ 'Boston ^Bruins;Chicago ^Blackhawks|black hawks;Detroit ^Red Wings;Toronto ^Maple Leafs|leafs;Montreal ^Canadiens|habs;New York ^Rangers;Pittsburgh ^Penguins|pens',
+ 'Philadelphia ^Flyers;Edmonton ^Oilers;Tampa Bay ^Lightning|bolts;Vegas ^Golden Knights;Colorado ^Avalanche|avs;New York ^Islanders|isles;Washington ^Capitals|caps;Los Angeles ^Kings;New Jersey ^Devils',
+ 'Florida ^Panthers;St. Louis ^Blues;Dallas ^Stars;Vancouver ^Canucks;Calgary ^Flames|atlanta flames;Minnesota ^Wild;Buffalo ^Sabres;Ottawa ^Senators|sens;Anaheim ^Ducks|mighty ducks;San Jose ^Sharks;Winnipeg ^Jets;Nashville ^Predators|preds;Carolina ^Hurricanes|canes;Seattle ^Kraken;Hartford ^Whalers;Quebec ^Nordiques;Minnesota ^North Stars;Arizona ^Coyotes|phoenix coyotes',
+ 'Columbus ^Blue Jackets;Utah ^Mammoth|utah hockey club;Atlanta ^Thrashers;Kansas City ^Scouts;Colorado ^Rockies;California ^Golden Seals|seals|oakland seals|california seals;Cleveland ^Barons;Montreal ^Maroons',
+ 'Montreal ^Wanderers;New York ^Americans|brooklyn americans;Philadelphia ^Quakers;Pittsburgh ^Pirates;Detroit ^Cougars;Detroit ^Falcons;Toronto ^Arenas;Toronto ^St. Patricks|st pats;Quebec ^Bulldogs;Hamilton ^Tigers;St. Louis ^Eagles'],
+ x:{'whalers wha|aeros|houston aeros|racers|cougars wha|crusaders':'A WHA team that never joined the NHL.','mighty ducks of anaheim':'Close. That counts as the Ducks.'}},
+
+{id:'mls-names',c:'Soccer',q:'Name an MLS club, past or present',t:[
+ 'Inter Miami|inter miami cf;LA Galaxy|galaxy|los angeles galaxy;Seattle Sounders|sounders|seattle sounders fc',
+ 'LAFC|los angeles fc|los angeles football club;Atlanta United|atlanta united fc;New York Red Bulls|red bulls|ny red bulls;New York City FC|nycfc|nyc fc;Portland Timbers|timbers;Toronto FC|tfc',
+ 'Columbus Crew|crew;Chicago Fire|chicago fire fc|fire;D.C. United|dc united;Orlando City|orlando city sc;Philadelphia Union|union;FC Cincinnati;Austin FC;Nashville SC;Sporting Kansas City|sporting kc|skc;Real Salt Lake|rsl',
+ 'New England Revolution|revolution|revs;Houston Dynamo|dynamo|houston dynamo fc;FC Dallas;Vancouver Whitecaps|whitecaps;CF Montréal|montreal impact|impact;Minnesota United|minnesota united fc|loons;Charlotte FC;St. Louis City SC|st louis city|stl city;Colorado Rapids|rapids;San Jose Earthquakes|earthquakes|quakes;Chivas USA',
+ 'San Diego FC;MetroStars|ny nj metrostars|new york new jersey metrostars;Tampa Bay Mutiny|mutiny;Miami Fusion|fusion;Kansas City Wizards|wizards;Dallas Burn|burn;San Jose Clash|clash'],
+ x:{'cosmos|new york cosmos|tea men|rowdies|tampa bay rowdies|sting|chicago sting':'An NASL club, not MLS.','louisville city|sacramento republic':'A USL club.'}},
+
+{id:'wnba-names',c:'WNBA',q:'Name a WNBA team, past or present',t:[
+ 'Las Vegas ^Aces;New York ^Liberty;Indiana ^Fever',
+ 'Seattle ^Storm;Minnesota ^Lynx;Connecticut ^Sun;Los Angeles ^Sparks;Phoenix ^Mercury;Chicago ^Sky',
+ 'Atlanta ^Dream;Washington ^Mystics;Dallas ^Wings;Golden State ^Valkyries;Houston ^Comets',
+ 'Portland ^Fire;Toronto ^Tempo;Sacramento ^Monarchs;Detroit ^Shock|tulsa shock;San Antonio ^Silver Stars|san antonio stars',
+ 'Charlotte ^Sting;Cleveland ^Rockers;Miami ^Sol;Orlando ^Miracle;Utah ^Starzz|starz'],
+ x:{'unrivaled|lunar owls|rose bc|athletes unlimited':'Not the WNBA.'}},
+
+{id:'nwsl-names',c:'Soccer',q:'Name an NWSL club, past or present',n:'Through 2026',t:[
+ 'Portland Thorns|thorns;Angel City|angel city fc;San Diego Wave|wave;Orlando Pride|pride',
+ 'Kansas City Current|current|kc current;Washington Spirit|spirit;Gotham FC|gotham|nj ny gotham fc|ny nj gotham fc;North Carolina Courage|courage;Seattle Reign|reign|ol reign',
+ 'Chicago Stars|chicago red stars|red stars;Houston Dash|dash;Racing Louisville|racing;Bay FC;Utah Royals|royals',
+ 'Boston Legacy|boston legacy fc|legacy;Denver Summit|denver summit fc|summit;Sky Blue FC|sky blue;Boston Breakers|breakers',
+ 'FC Kansas City;Western New York Flash|wny flash|flash'],
+ x:{'washington freedom|boston breakers wps|atlanta beat|philadelphia independence|magicjack':'A WPS club from before the NWSL.'}},
+
+/* ---------------- geography ---------------- */
+{id:'nfl-states',c:'NFL',q:'Name a state where an NFL team plays its home games',t:[
+ 'Texas;California;Florida;New York',
+ 'Pennsylvania;Ohio;Illinois;Massachusetts;Washington|washington state;Colorado;Wisconsin;Georgia',
+ 'Michigan;Missouri;Arizona;Minnesota;Louisiana;Nevada;North Carolina;Tennessee',
+ 'New Jersey;Indiana',
+ 'Maryland'],
+ x:{'kansas':'The Chiefs play in Kansas City, Missouri.','district of columbia|dc|washington dc':'D.C. is not a state, and the Commanders play in Landover, Maryland.','virginia':'The Commanders practice in Virginia but play in Maryland.'}},
+
+{id:'no-team-states',c:'Multi-sport',q:'Name a state with no NFL, MLB, NBA or NHL team',t:[
+ 'Alaska;Hawaii;Vermont;Montana;Wyoming',
+ 'Maine;Idaho;North Dakota;South Dakota;Nebraska;Iowa;Alabama;Kentucky',
+ 'Arkansas;Mississippi;New Mexico;New Hampshire;West Virginia;Rhode Island;South Carolina',
+ 'Delaware;Connecticut;Virginia',
+ 'Kansas'],
+ x:{'oklahoma':'The Thunder play in Oklahoma City.','oregon':'The Trail Blazers play in Portland.','utah':'The Jazz and the Mammoth play in Salt Lake City.','new jersey':'The Giants, Jets and Devils all play there.','maryland':'The Ravens, Orioles and Commanders all play there.','tennessee':'Titans, Grizzlies, Predators.','indiana':'Colts and Pacers.','louisiana':'Saints and Pelicans.','wisconsin':'Packers, Bucks, Brewers.','nevada':'Raiders and Golden Knights.','north carolina':'Panthers, Hornets, Hurricanes.','missouri':'Chiefs, Royals, Cardinals, Blues.'}},
+
+{id:'power4',c:'College',q:'Name a school in the SEC, Big Ten, Big 12 or ACC',n:'2025–26 membership',t:[
+ 'Alabama|bama;Ohio State;Michigan;Georgia|uga;Texas;USC|southern california|southern cal;Notre Dame;LSU;Florida;Penn State|psu',
+ 'Oklahoma;Tennessee;Auburn;Clemson;Oregon;UCLA;Miami;Florida State|fsu;Wisconsin;Nebraska;Texas A&M|tamu|texas am;Duke;North Carolina|unc;Iowa;Michigan State;Washington|uw|udub;Kentucky;Kansas',
+ 'Arkansas;South Carolina;Ole Miss|mississippi;Missouri|mizzou;Mississippi State|miss state;Baylor;TCU;Texas Tech;Oklahoma State;Iowa State;Kansas State|k state;West Virginia|wvu;Colorado;Utah;BYU|brigham young;Arizona;Arizona State|asu;Virginia|uva;Virginia Tech;Louisville;Syracuse;Indiana;Purdue;Illinois;Minnesota;Stanford',
+ 'Northwestern;Maryland;Rutgers;Vanderbilt|vandy;Houston;Cincinnati;Pitt|pittsburgh;Boston College|bc;NC State|north carolina state;Wake Forest;Georgia Tech;California|cal|berkeley',
+ 'UCF|central florida;SMU|southern methodist'],
+ x:{'penn|upenn':'Ivy League. You want Penn State.','boise state|san diego state|fresno state|oregon state|washington state|colorado state|utah state':'Pac-12, not a Power Four league.','army|navy|air force':'A service academy, not in a Power Four league.','gonzaga|villanova|georgetown|marquette|creighton':'A basketball power, but not in those four leagues.'}},
+
+/* ---------------- college ---------------- */
+{id:'ncaa-mbb-champs',c:'College',q:'Name a school that has won the NCAA men’s basketball tournament',n:'1939–2025',t:[
+ 'Duke;North Carolina|unc;Kentucky;UConn|connecticut;Kansas;UCLA',
+ 'Villanova;Michigan State;Florida;Indiana;Louisville;Syracuse;Arizona;Virginia|uva',
+ 'Baylor;Maryland;Arkansas;Georgetown;NC State|north carolina state;UNLV;Michigan;Marquette;Ohio State',
+ 'Cincinnati;Loyola Chicago|loyola;Oklahoma State|oklahoma a and m|oklahoma am;San Francisco;UTEP|texas western;California|cal;Utah;Stanford;Wisconsin',
+ 'Oregon;Wyoming;Holy Cross;CCNY|city college of new york|city college;La Salle'],
+ x:{'gonzaga':'Lost the 2017 and 2021 title games.','houston':'Lost the 2025 final to Florida, plus two in the Phi Slama Jama years.','purdue':'Lost the 2024 final to UConn.','butler':'Back-to-back runner-up in 2010 and 2011.','memphis':'Lost the 2008 final to Kansas.','illinois|iowa|texas':'Final Four trips, no title.'}},
+
+{id:'heisman-80',c:'College',q:'Name a Heisman Trophy winner',n:'1980–2025',p:true,t:[
+ 'Tim Tebow;Bo Jackson;Barry Sanders;Joe Burrow;Lamar Jackson;Cam Newton;Reggie Bush;Charles Woodson',
+ 'Herschel Walker;Doug Flutie;Johnny Manziel;Baker Mayfield;Kyler Murray;Derrick Henry;Caleb Williams;Jayden Daniels;Robert Griffin III|rg3|rgiii|robert griffin;Travis Hunter;Marcus Allen;Desmond Howard;Eddie George;Ricky Williams',
+ 'Jameis Winston;Marcus Mariota;Bryce Young;Matt Leinart;Sam Bradford;Mark Ingram;DeVonta Smith;Fernando Mendoza;Tim Brown;Vinny Testaverde;Danny Wuerffel;Charlie Ward;Ron Dayne;Carson Palmer',
+ 'Troy Smith;Jason White;Eric Crouch;Chris Weinke;Ty Detmer;Andre Ware;Rashaan Salaam;George Rogers',
+ 'Mike Rozier;Gino Torretta'],
+ x:{'andrew luck|luck':'Runner-up twice, never won.','christian mccaffrey|mccaffrey':'Runner-up in 2015.','peyton manning':'Runner-up in 1997, to Woodson.','vince young':'Runner-up in 2005.','adrian peterson':'Runner-up in 2004 as a freshman.','archie griffin':'Won twice, but in 1974 and 1975.'}},
+
+/* ---------------- NFL ---------------- */
+{id:'sb-mvps',c:'NFL',q:'Name a Super Bowl MVP',n:'Super Bowls I–LX',p:true,t:[
+ 'Tom Brady;Patrick Mahomes;Joe Montana;Peyton Manning;Jerry Rice;John Elway;Ray Lewis',
+ 'Eli Manning;Aaron Rodgers;Drew Brees;Terry Bradshaw;Troy Aikman;Joe Namath;Emmitt Smith;Von Miller;Julian Edelman;Steve Young;Marcus Allen;Hines Ward;Jalen Hurts;Cooper Kupp;Nick Foles',
+ 'Roger Staubach;Kurt Warner;Joe Flacco;Bart Starr;Franco Harris;Lynn Swann;Desmond Howard;Terrell Davis;John Riggins;Larry Csonka;Kenneth Walker III|kenneth walker;Santonio Holmes;Richard Dent',
+ 'Phil Simms;Jim Plunkett;Doug Williams;Malcolm Smith;Deion Branch;Ottis Anderson;Fred Biletnikoff;Randy White;Len Dawson;Mark Rypien',
+ 'Chuck Howley;Jake Scott;Harvey Martin;Dexter Jackson;Larry Brown'],
+ x:{'russell wilson|wilson':'Won Super Bowl XLVIII, but Malcolm Smith was MVP.','matthew stafford|stafford':'Won Super Bowl LVI, but Cooper Kupp was MVP.','ben roethlisberger|roethlisberger':'Two rings, no MVP.','brett favre|favre':'Won Super Bowl XXXI, but Desmond Howard was MVP.','trent dilfer|dilfer':'Won Super Bowl XXXV, but Ray Lewis was MVP.','lawrence taylor':'Two rings, no MVP.'}},
+
+{id:'sb-coaches',c:'NFL',q:'Name a head coach who won a Super Bowl',n:'Super Bowls I–LX',p:true,t:[
+ 'Bill Belichick;Vince Lombardi;Andy Reid;Bill Walsh;Tom Landry;Don Shula',
+ 'Chuck Noll;Joe Gibbs;Bill Parcells;Jimmy Johnson;Mike Ditka;Sean Payton;Pete Carroll;Mike Tomlin;Tony Dungy;John Harbaugh;Sean McVay;Jon Gruden;Tom Coughlin;John Madden',
+ 'Bill Cowher;Mike Holmgren;Mike Shanahan;Dick Vermeil;Mike McCarthy;Bruce Arians;Doug Pederson;Nick Sirianni;Barry Switzer;George Seifert;Tom Flores;Brian Billick;Gary Kubiak',
+ 'Mike Macdonald;Hank Stram;Weeb Ewbank',
+ 'Don McCafferty'],
+ x:{'jim harbaugh':'Lost Super Bowl XLVII to his brother John.','marv levy|levy':'Lost four straight with Buffalo.','bud grant|grant':'Lost four with Minnesota.','dan reeves|reeves':'Lost four as a head coach.','kyle shanahan':'Lost Super Bowls LIV and LVIII. His father Mike won two.','marty schottenheimer|schottenheimer':'Never reached a Super Bowl.'}},
+
+{id:'sb-champs',c:'NFL',q:'Name a franchise that has won a Super Bowl',t:[
+ 'New England ^Patriots;Pittsburgh ^Steelers;Dallas ^Cowboys;San Francisco ^49ers|niners;Green Bay ^Packers;Kansas City ^Chiefs',
+ 'New York ^Giants;Denver ^Broncos;Philadelphia ^Eagles;Seattle ^Seahawks;Las Vegas ^Raiders|oakland raiders|los angeles raiders;Miami ^Dolphins',
+ 'Washington ^Commanders|washington football team|redskins;Tampa Bay ^Buccaneers|bucs;Baltimore ^Ravens;Los Angeles ^Rams|st louis rams;Indianapolis ^Colts|baltimore colts',
+ 'New Orleans ^Saints;Chicago ^Bears',
+ 'New York ^Jets'],
+ x:{'bills|vikings|bengals|falcons|panthers|chargers|titans|cardinals|browns|lions|jaguars|texans':'Has never won a Super Bowl.'}},
+
+{id:'nfl-stadiums',c:'NFL',q:'Name a current NFL stadium',n:'2026 season. Former names of the same stadium count.',t:[
+ 'Lambeau Field|lambeau;Arrowhead Stadium|arrowhead|geha field at arrowhead;AT&T Stadium|cowboys stadium|jerry world;Soldier Field;MetLife Stadium|metlife;SoFi Stadium|sofi',
+ 'Gillette Stadium|gillette;Lincoln Financial Field|the linc|linc;Caesars Superdome|superdome|louisiana superdome;Mercedes-Benz Stadium;Allegiant Stadium;Lumen Field|centurylink field|qwest field;Levi’s Stadium|levis;Hard Rock Stadium|sun life stadium|joe robbie stadium|dolphin stadium;Empower Field at Mile High|mile high|invesco field|sports authority field|broncos stadium',
+ 'Acrisure Stadium|heinz field;M&T Bank Stadium|m and t bank stadium|ravens stadium;Highmark Stadium|ralph wilson stadium|new era field|rich stadium;Ford Field;U.S. Bank Stadium|us bank stadium;Lucas Oil Stadium|lucas oil;NRG Stadium|reliant stadium;Raymond James Stadium|raymond james;Bank of America Stadium|ericsson stadium;State Farm Stadium|university of phoenix stadium',
+ 'Nissan Stadium|lp field|adelphia coliseum;Paycor Stadium|paul brown stadium;Huntington Bank Field|firstenergy stadium|cleveland browns stadium;Northwest Stadium|fedexfield|fedex field',
+ 'EverBank Stadium|everbank field|tiaa bank field|alltel stadium'],
+ x:{'giants stadium|candlestick park|candlestick|qualcomm stadium|jack murphy stadium|kingdome|metrodome|astrodome|veterans stadium|three rivers stadium|riverfront stadium|rfk stadium|georgia dome|edward jones dome|oakland coliseum|texas stadium|orange bowl|silverdome|pontiac silverdome|shea stadium|memorial stadium':'A former NFL home.','rose bowl|the rose bowl':'Hosts Super Bowls in history, but no NFL team.'}},
+
+{id:'nfl-penalties',c:'NFL',q:'Name a penalty in the NFL',t:[
+ 'Holding|offensive holding|defensive holding;Pass interference|pi|defensive pass interference|offensive pass interference|dpi|opi;False start;Offside|offsides;Delay of game;Roughing the passer;Face mask|facemask|face masking',
+ 'Unnecessary roughness;Intentional grounding|grounding;Illegal formation;Illegal motion;Encroachment;Neutral zone infraction;Unsportsmanlike conduct;Personal foul;Too many men on the field|too many men|12 men on the field|twelve men on the field;Clipping;Taunting;Horse-collar tackle|horse collar',
+ 'Illegal block in the back|block in the back;Illegal contact;Illegal use of hands|hands to the face;Chop block;Roughing the kicker;Running into the kicker;Illegal shift;Ineligible receiver downfield|ineligible man downfield|ineligible downfield;Illegal forward pass;Tripping;Use of the helmet|spearing|lowering the head;Illegal substitution;Leverage',
+ 'Leaping;Illegal touching|illegal touch;Kick catch interference|fair catch interference;Illegal crackback|crackback;Illegal bat|batting the ball|illegal batting;Illegally kicking the ball|illegal kick;Illegal wedge|wedge;Illegal low block|low block|blocking below the waist;Hip-drop tackle|hip drop',
+ 'Illegal peel back|peel back;Illegal snap;Invalid fair catch signal;Palpably unfair act'],
+ x:{'targeting':'A college rule. The NFL calls it unnecessary roughness.','traveling|charging|icing|balk|offside the puck':'Wrong sport.','safety|touchback':'A scoring play, not a penalty.'}},
+
+{id:'football-positions',c:'NFL',q:'Name a football position',n:'Offense, defense or special teams',t:[
+ 'Quarterback|qb;Running back|rb;Wide receiver|wr|receiver;Tight end|te;Linebacker|lb;Kicker|placekicker|place kicker;Cornerback|cb|corner',
+ 'Safety;Center;Guard|offensive guard;Tackle|offensive tackle;Defensive end|de;Defensive tackle|dt;Punter;Fullback|fb;Offensive lineman|offensive line|ol;Defensive lineman|defensive line|dl',
+ 'Free safety;Strong safety;Nose tackle|nose guard;Middle linebacker|mike linebacker|mike;Outside linebacker|olb;Halfback|hb;Tailback;Slot receiver|slot;Long snapper;Kick returner|kr;Punt returner|pr;Edge rusher|edge',
+ 'Nickelback|nickel|nickel corner;Dimeback|dime;Holder;Gunner;H-back|h back;Left tackle;Inside linebacker|ilb;Three-technique|3 technique|three technique',
+ 'Wingback;Upback;Jammer;Personal protector;Flanker;Split end;Rover'],
+ x:{'goalkeeper|goalie|pitcher|point guard|shortstop|striker|center fielder|power forward|catcher|winger':'Wrong sport.','offense|defense|special teams':'A unit, not a position.'}},
+
+/* ---------------- MLB ---------------- */
+{id:'ws-champs',c:'MLB',q:'Name a franchise that has won the World Series',n:'Through 2025',t:[
+ 'New York ^Yankees;Boston ^Red Sox;Los Angeles ^Dodgers|brooklyn dodgers;St. Louis ^Cardinals|saint louis cardinals|cards;San Francisco ^Giants|new york giants;Chicago ^Cubs',
+ 'Houston ^Astros;Atlanta ^Braves|boston braves|milwaukee braves;Philadelphia ^Phillies;New York ^Mets;Athletics|as|oakland athletics|philadelphia athletics;Kansas City ^Royals',
+ 'Detroit ^Tigers;Baltimore ^Orioles;Chicago ^White Sox;Pittsburgh ^Pirates;Cincinnati ^Reds;Miami ^Marlins|florida marlins;Washington ^Nationals|nats;Texas ^Rangers',
+ 'Minnesota ^Twins|washington senators;Toronto ^Blue Jays|jays;Arizona ^Diamondbacks|dbacks|d backs;Los Angeles ^Angels|anaheim angels',
+ 'Cleveland ^Guardians|cleveland indians|indians'],
+ x:{'mariners|padres|brewers|rockies|rays|tampa bay rays':'No World Series title through 2025.','expos':'The Expos franchise won its title as the Nationals, in 2019.'}},
+
+{id:'ballparks',c:'MLB',q:'Name a current MLB ballpark',n:'2026 season. Former names of the same park count.',t:[
+ 'Fenway Park|fenway;Wrigley Field|wrigley;Yankee Stadium;Dodger Stadium',
+ 'Oracle Park|at and t park|att park|pac bell park|sbc park;Camden Yards|oriole park at camden yards|oriole park;Citi Field;PNC Park;Petco Park;Coors Field;Busch Stadium;Citizens Bank Park',
+ 'Truist Park|suntrust park;T-Mobile Park|safeco field;Target Field;Comerica Park;Great American Ball Park|gabp;Kauffman Stadium|the k;Globe Life Field;Chase Field|bank one ballpark;Nationals Park;Progressive Field|jacobs field|the jake;Angel Stadium|angel stadium of anaheim',
+ 'Daikin Park|minute maid park|enron field|astros field;Rogers Centre|skydome;American Family Field|miller park;Rate Field|guaranteed rate field|us cellular field|new comiskey park;loanDepot park|loandepot|marlins park;Tropicana Field|the trop|trop',
+ 'Sutter Health Park'],
+ x:{'shea stadium|candlestick park|oakland coliseum|coliseum|turner field|tiger stadium|comiskey park|ebbets field|polo grounds|astrodome|kingdome|metrodome|three rivers stadium|veterans stadium|riverfront stadium|county stadium|globe life park|crosley field|forbes field|sportsmans park':'A former ballpark.','george m steinbrenner field|steinbrenner field':'The Rays’ temporary home in 2025.','las vegas ballpark|las vegas stadium':'The A’s future home, not open yet.'}},
+
+{id:'mlb-500hr',c:'MLB',q:'Name a member of the 500 home run club',p:true,t:[
+ 'Barry Bonds;Hank Aaron;Babe Ruth;Albert Pujols;Alex Rodriguez|arod|a rod;Ken Griffey Jr.|ken griffey',
+ 'Willie Mays;Mark McGwire;Sammy Sosa;Mickey Mantle;David Ortiz|big papi;Ted Williams;Miguel Cabrera|miggy',
+ 'Jim Thome;Frank Robinson;Harmon Killebrew;Manny Ramirez;Reggie Jackson;Mike Schmidt;Frank Thomas;Jimmie Foxx',
+ 'Rafael Palmeiro;Willie McCovey;Ernie Banks;Eddie Mathews;Mel Ott;Eddie Murray',
+ 'Gary Sheffield'],
+ x:{'giancarlo stanton|stanton':'Past 450, not 500.','aaron judge|judge':'Not there yet.','lou gehrig|gehrig':'493.','fred mcgriff|mcgriff':'493, same as Gehrig.','stan musial|musial|willie stargell|stargell':'475.'}},
+
+{id:'mlb-3000h',c:'MLB',q:'Name a member of the 3,000 hit club',p:true,t:[
+ 'Pete Rose;Derek Jeter;Ty Cobb;Hank Aaron;Ichiro Suzuki|ichiro',
+ 'Stan Musial;Willie Mays;Tony Gwynn;Cal Ripken Jr.|cal ripken;Rickey Henderson;Albert Pujols;Miguel Cabrera|miggy;Alex Rodriguez|arod|a rod',
+ 'George Brett;Wade Boggs;Roberto Clemente;Carl Yastrzemski|yaz;Craig Biggio;Adrián Beltré;Paul Molitor;Robin Yount;Honus Wagner;Rod Carew',
+ 'Tris Speaker;Eddie Murray;Dave Winfield;Lou Brock;Al Kaline;Rafael Palmeiro',
+ 'Nap Lajoie;Eddie Collins;Paul Waner;Cap Anson'],
+ x:{'babe ruth|ruth':'2,873.','ted williams':'2,654, with nearly five years lost to military service.','lou gehrig|gehrig':'2,721.','harold baines|baines':'2,866.','jose altuve|altuve|freddie freeman|freeman':'Not there yet.'}},
+
+{id:'mlb-300w',c:'MLB',q:'Name a pitcher with 300 career wins',p:true,t:[
+ 'Cy Young;Nolan Ryan;Greg Maddux;Roger Clemens;Randy Johnson',
+ 'Walter Johnson;Tom Seaver;Warren Spahn;Steve Carlton;Tom Glavine;Christy Mathewson',
+ 'Grover Cleveland Alexander|pete alexander|grover alexander;Lefty Grove;Phil Niekro;Gaylord Perry;Don Sutton;Early Wynn',
+ 'Eddie Plank;Kid Nichols;Pud Galvin;Tim Keefe;Old Hoss Radbourn|charles radbourn|charley radbourn|hoss radbourn',
+ 'John Clarkson;Mickey Welch'],
+ x:{'justin verlander|verlander':'The active leader, but well short of 300.','max scherzer|scherzer|clayton kershaw|kershaw':'Short of 300.','bert blyleven|blyleven':'287. So close.','fergie jenkins|jenkins':'284.','bob gibson|sandy koufax|pedro martinez':'Great, but nowhere near 300.'}},
+
+{id:'pitches',c:'MLB',q:'Name a type of pitch',t:[
+ 'Fastball|heater|gas|cheese;Curveball|curve;Slider;Changeup|change up|change',
+ 'Knuckleball|knuckler;Sinker;Cutter|cut fastball;Splitter|split finger|splitfinger|split finger fastball;Four-seam fastball|four seamer|4 seam|four seam;Two-seam fastball|two seamer|2 seam|two seam',
+ 'Sweeper;Forkball|fork;Screwball;Slurve;Knuckle curve|knucklecurve;Eephus;Spitball|spitter',
+ 'Circle changeup|circle change;Palmball;Gyroball;Vulcan changeup|vulcan;Kick change',
+ 'Splinker;Shuuto|shuto;Emery ball'],
+ x:{'beanball|brushback|purpose pitch|chin music':'That’s intent, not a pitch type.','balk':'A violation, not a pitch.','intentional walk|pitchout':'A tactic, not a pitch type.'}},
+
+{id:'baseball-stats',c:'MLB',q:'Name a baseball stat abbreviation',n:'Spelling it out counts too',t:[
+ 'HR|home runs|homers;RBI|runs batted in|rbis;AVG|ba|batting average;ERA|earned run average;K|so|strikeouts;W|wins',
+ 'H|hits;R|runs;BB|walks|base on balls;SB|stolen bases;OBP|on base percentage;SLG|slugging|slugging percentage;OPS|on base plus slugging;WHIP|walks plus hits per inning pitched;WAR|wins above replacement;SV|saves;IP|innings pitched;L|losses;2B|doubles;3B|triples',
+ 'OPS+|ops plus;ERA+|era plus;BABIP|batting average on balls in play;FIP|fielding independent pitching;HBP|hit by pitch;GIDP|gdp|grounded into double play;CS|caught stealing;TB|total bases;AB|at bats;PA|plate appearances;LOB|left on base;IBB|intentional walks;CG|complete games;SHO|shutouts;QS|quality starts;HLD|holds;BS|blown saves;GS|games started',
+ 'wOBA|weighted on base average;wRC+|wrc plus;xBA|expected batting average;xERA;xFIP;ISO|isolated power;UZR|ultimate zone rating;DRS|defensive runs saved;OAA|outs above average;K/9|k per 9|strikeouts per nine;BB/9|walks per nine;SIERA;WPA|win probability added',
+ 'xwOBA;Barrel rate|barrel|barrels;Exit velocity|ev|exit velo;Launch angle|la;Stuff+|stuff plus;RE24;HR/FB|home run to fly ball rate;LI|leverage index'],
+ x:{'ppg|ypc|qbr|pim|plus minus|ypa|apg|rpg':'Wrong sport.','mph':'A unit, not a stat.'}},
+
+/* ---------------- NBA ---------------- */
+{id:'nba-champs',c:'NBA',q:'Name a franchise that has won an NBA title',n:'Through 2025',t:[
+ 'Los Angeles ^Lakers|minneapolis lakers;Boston ^Celtics;Chicago ^Bulls;Golden State ^Warriors|philadelphia warriors;San Antonio ^Spurs;Miami ^Heat',
+ 'Philadelphia ^76ers|sixers|syracuse nationals;Detroit ^Pistons;New York ^Knicks;Houston ^Rockets;Cleveland ^Cavaliers|cavs;Oklahoma City ^Thunder|okc|supersonics|sonics|seattle supersonics',
+ 'Milwaukee ^Bucks;Dallas ^Mavericks|mavs;Toronto ^Raptors;Denver ^Nuggets',
+ 'Portland ^Trail Blazers|blazers;Washington ^Wizards|bullets|washington bullets',
+ 'Atlanta ^Hawks|st louis hawks;Sacramento ^Kings|rochester royals'],
+ x:{'nets|pacers|spurs aba':'ABA titles don’t count.','suns|jazz|magic|grizzlies|clippers|hornets|pelicans|timberwolves':'No NBA title through 2025.'}},
+
+{id:'nba-mvps',c:'NBA',q:'Name an NBA MVP',n:'Through 2025',p:true,t:[
+ 'Michael Jordan|mj;LeBron James|lebron;Kareem Abdul-Jabbar|kareem|abdul jabbar;Magic Johnson|magic;Larry Bird;Kobe Bryant|kobe;Stephen Curry|steph curry|steph;Shaquille O’Neal|shaq|oneal;Nikola Jokić',
+ 'Tim Duncan;Kevin Durant|kd;Giannis Antetokounmpo|giannis;Wilt Chamberlain|wilt;Bill Russell;Allen Iverson;Steve Nash;Dirk Nowitzki|dirk;James Harden;Russell Westbrook;Derrick Rose;Kevin Garnett|kg;Charles Barkley;Hakeem Olajuwon|hakeem;Karl Malone',
+ 'Joel Embiid;Shai Gilgeous-Alexander|sga|shai;David Robinson;Moses Malone;Julius Erving|dr j;Oscar Robertson',
+ 'Bob Cousy;Bill Walton;Willis Reed;Bob Pettit;Dave Cowens',
+ 'Wes Unseld;Bob McAdoo'],
+ x:{'chris paul|carmelo anthony|dwyane wade|patrick ewing|jerry west|elgin baylor|john stockton|kyrie irving|luka doncic|luka|dwight howard|paul pierce':'No MVP through 2025.'}},
+
+{id:'bball-violations',c:'NBA',q:'Name a foul or violation in basketball',t:[
+ 'Traveling|travel|walking;Double dribble;Goaltending;Charging|charge;Blocking foul|blocking|block;Technical foul|technical|tech;Shot clock violation|shot clock|24 second violation',
+ 'Three seconds|3 seconds|three second violation|3 second violation;Flagrant foul|flagrant;Reaching in|reach in|reaching;Carrying|palming|carry;Backcourt violation|over and back|backcourt;Personal foul;Shooting foul;Offensive foul;Illegal screen|moving screen;Basket interference;Hand-checking|hand check|handcheck;Five seconds|5 seconds|closely guarded;Eight seconds|8 seconds|8 second violation',
+ 'Defensive three seconds|defensive 3 seconds;Kicked ball|kick ball;Loose ball foul;Clear path foul|clear path;Lane violation;Holding;Pushing;Tripping;Intentional foul|hack a shaq;Double foul;Delay of game;Flopping;Take foul|transition take foul',
+ 'Away-from-the-play foul|away from the play;Jump ball violation;Ten-second violation|10 second violation|ten seconds;Free throw violation;Inbound violation|five second inbound|5 second inbound;Excessive timeout',
+ 'Illegal defense;Unsportsmanlike foul;Disqualifying foul'],
+ x:{'icing|offside|offsides|pass interference|balk|false start':'Wrong sport.','foul|violation':'Which one?','and one|and 1':'That’s the bonus shot, not the foul.'}},
+
+/* ---------------- NHL ---------------- */
+{id:'cup-champs',c:'NHL',q:'Name an active NHL franchise that has won the Stanley Cup',n:'Through 2025',t:[
+ 'Montreal ^Canadiens|habs;Toronto ^Maple Leafs|leafs;Detroit ^Red Wings;Boston ^Bruins;Chicago ^Blackhawks;Pittsburgh ^Penguins|pens',
+ 'Edmonton ^Oilers;New York ^Islanders|isles;New York ^Rangers;Tampa Bay ^Lightning|bolts;Colorado ^Avalanche|avs;New Jersey ^Devils;Los Angeles ^Kings;Florida ^Panthers',
+ 'Philadelphia ^Flyers;Washington ^Capitals|caps;St. Louis ^Blues;Vegas ^Golden Knights;Carolina ^Hurricanes|canes',
+ 'Anaheim ^Ducks|mighty ducks;Dallas ^Stars',
+ 'Calgary ^Flames'],
+ x:{'senators|ottawa senators':'The original Senators won. Today’s franchise hasn’t.','sabres|canucks|predators|sharks|jets|wild|blue jackets|kraken|mammoth':'No Cup through 2025.','maroons|montreal maroons|victorias|silver seven':'Won it, but no longer active.'}},
+
+{id:'hockey-penalties',c:'NHL',q:'Name a penalty in hockey',t:[
+ 'Tripping;Hooking;Slashing;Fighting|fighting major;High-sticking|high stick|high sticking;Interference;Holding;Cross-checking|cross check|cross checking',
+ 'Roughing;Boarding;Charging;Elbowing;Too many men on the ice|too many men;Delay of game|puck over the glass;Unsportsmanlike conduct;Spearing;Embellishment|diving;Goaltender interference|goalie interference;Kneeing',
+ 'Butt-ending|butt end;Checking from behind|from behind;Holding the stick;Instigator|instigating;Misconduct|ten minute misconduct|10 minute misconduct;Game misconduct;Match penalty;Clipping;Head-butting|headbutting|head butt;Illegal check to the head|check to the head;Closing hand on the puck|closing your hand on the puck;Abuse of officials',
+ 'Playing with a broken stick|broken stick;Leaving the bench|leaving the players bench;Kicking;Slew-footing|slew foot|slewfooting;Throwing the stick|throwing equipment;Aggressor',
+ 'Goaltender in the trapezoid|trapezoid;Third man in;Removing a helmet|removing helmet;Refusing to start play'],
+ x:{'icing|offside|offsides|hand pass':'A stoppage, not a penalty.','pass interference|traveling|false start|balk':'Wrong sport.','penalty shot|power play':'That’s the result of a penalty.'}},
+
+/* ---------------- golf, tennis, motorsports, racing ---------------- */
+{id:'golf-majors',c:'Golf',q:'Name a men’s golf major winner',n:'2000–2025',p:true,t:[
+ 'Tiger Woods|tiger;Phil Mickelson|lefty;Rory McIlroy|rory;Scottie Scheffler;Jordan Spieth;Brooks Koepka;Bryson DeChambeau;Jon Rahm',
+ 'Dustin Johnson|dj;Bubba Watson;Sergio García;Adam Scott;Jason Day;Justin Thomas|jt;Xander Schauffele|xander;Collin Morikawa;Hideki Matsuyama;Ernie Els;Vijay Singh;Patrick Reed;Jim Furyk;Justin Rose',
+ 'Zach Johnson;Cameron Smith;Shane Lowry;Matt Fitzpatrick;Wyndham Clark;Martin Kaymer;Henrik Stenson;Louis Oosthuizen;Graeme McDowell;Webb Simpson;Gary Woodland;Pádraig Harrington;Retief Goosen;Stewart Cink;David Duval;Keegan Bradley;Brian Harman;Francesco Molinari;Darren Clarke;J.J. Spaun|jj spaun',
+ 'Danny Willett;Charl Schwartzel;Trevor Immelman;Ángel Cabrera;Lucas Glover;Geoff Ogilvy;Mike Weir;Jason Dufner;Jimmy Walker;Y.E. Yang|ye yang|yang yong eun;Todd Hamilton;Ben Curtis',
+ 'David Toms;Rich Beem;Shaun Micheel;Michael Campbell'],
+ x:{'rickie fowler|fowler|tommy fleetwood|fleetwood|viktor hovland|hovland|ludvig aberg|aberg|lee westwood|westwood|colin montgomerie|montgomerie|luke donald|patrick cantlay|cantlay':'No major title through 2025.','jack nicklaus|nicklaus|arnold palmer|palmer|greg norman|norman|tom watson':'Their majors came before 2000.'}},
+
+{id:'tennis-slams',c:'Tennis',q:'Name a Grand Slam singles champion, men’s or women’s',n:'2000–2025',p:true,t:[
+ 'Serena Williams|serena;Roger Federer;Rafael Nadal|rafa;Novak Djokovic;Andy Murray;Venus Williams|venus;Maria Sharapova;Carlos Alcaraz;Jannik Sinner;Coco Gauff',
+ 'Andre Agassi;Pete Sampras;Andy Roddick;Naomi Osaka;Aryna Sabalenka;Iga Świątek;Stan Wawrinka;Justine Henin;Kim Clijsters;Lleyton Hewitt;Daniil Medvedev;Ash Barty|ashleigh barty;Simona Halep;Caroline Wozniacki;Emma Raducanu;Juan Martín del Potro|del potro|delpo',
+ 'Dominic Thiem;Marin Čilić;Marat Safin;Victoria Azarenka;Petra Kvitová;Angelique Kerber;Li Na|na li|li;Jennifer Capriati;Lindsay Davenport;Sloane Stephens;Bianca Andreescu;Elena Rybakina;Madison Keys;Garbiñe Muguruza;Amélie Mauresmo;Svetlana Kuznetsova;Ana Ivanovic;Jelena Ostapenko;Sofia Kenin;Gustavo Kuerten|guga',
+ 'Goran Ivanišević;Juan Carlos Ferrero;Gastón Gaudio;Markéta Vondroušová;Barbora Krejčíková;Francesca Schiavone;Samantha Stosur;Marion Bartoli;Flavia Pennetta;Mary Pierce;Anastasia Myskina',
+ 'Thomas Johansson;Albert Costa'],
+ x:{'kei nishikori|nishikori':'Runner-up at the 2014 US Open.','alexander zverev|zverev|casper ruud|ruud|jasmine paolini|paolini|ons jabeur|jabeur|taylor fritz|fritz':'Slam finals, no titles through 2025.','martina hingis|hingis':'Her last Slam singles title came in 1999.','monica seles|seles|steffi graf|graf':'Their Slams came before 2000.'}},
+
+{id:'f1-champs',c:'Motorsports',q:'Name a Formula 1 world champion',n:'1950–2025',p:true,t:[
+ 'Lewis Hamilton;Michael Schumacher;Max Verstappen;Ayrton Senna',
+ 'Sebastian Vettel;Fernando Alonso;Alain Prost;Niki Lauda;Kimi Räikkönen;Lando Norris;James Hunt;Jenson Button;Nico Rosberg;Mario Andretti',
+ 'Nigel Mansell;Jackie Stewart;Juan Manuel Fangio|fangio;Damon Hill;Mika Häkkinen;Jacques Villeneuve;Nelson Piquet;Jim Clark;Emerson Fittipaldi;Graham Hill',
+ 'Jack Brabham;Alberto Ascari;Jochen Rindt;Jody Scheckter;Alan Jones;Keke Rosberg;John Surtees;Phil Hill',
+ 'Giuseppe Farina|nino farina;Mike Hawthorn;Denny Hulme'],
+ x:{'gilles villeneuve':'Jacques’ father never won the title.','stirling moss|moss':'Four times runner-up, never champion.','charles leclerc|leclerc|oscar piastri|piastri|sergio perez|checo|valtteri bottas|bottas|felipe massa|massa|david coulthard|coulthard|rubens barrichello|barrichello|carlos sainz|george russell':'No title through 2025.','michael andretti':'Mario’s son. No F1 title.'}},
+
+{id:'nascar-tracks',c:'Motorsports',q:'Name a track that has hosted a NASCAR Cup Series race since 2000',n:'Exhibitions count',t:[
+ 'Daytona|daytona international speedway;Talladega;Bristol|bristol motor speedway;Martinsville;Charlotte|charlotte motor speedway|lowes motor speedway;Indianapolis|indy|brickyard|indianapolis motor speedway',
+ 'Darlington;Texas|texas motor speedway;Las Vegas|las vegas motor speedway;Phoenix|phoenix raceway;Atlanta|atlanta motor speedway;Richmond;Dover;Pocono;Michigan|michigan international speedway;Watkins Glen;Sonoma|infineon|sears point;Kansas|kansas speedway;Homestead|homestead miami',
+ 'New Hampshire|loudon|new hampshire motor speedway;Chicagoland;Kentucky|kentucky speedway;Auto Club Speedway|fontana|california speedway;Circuit of the Americas|cota;Charlotte Roval|roval;Nashville Superspeedway|nashville;Chicago Street Course|chicago street race|chicago;North Wilkesboro;Gateway|world wide technology raceway|st louis;Iowa Speedway|iowa;Mexico City|autodromo hermanos rodriguez',
+ 'Rockingham|north carolina speedway;LA Coliseum|los angeles memorial coliseum|coliseum;Road America;Bowman Gray Stadium|bowman gray',
+ 'Naval Base Coronado|coronado|san diego'],
+ x:{'monaco|silverstone|monza|spa':'That’s Formula 1.','long beach':'IndyCar’s street race.','mid ohio|mid-ohio|laguna seca':'No Cup race there since 2000.'}},
+
+{id:'derby-winners',c:'Horse racing',q:'Name a Kentucky Derby winner',n:'2000–2025',t:[
+ 'American Pharoah|american pharaoh;Justify;California Chrome;Funny Cide;Smarty Jones;Big Brown;Barbaro',
+ 'Rich Strike;Mine That Bird;I’ll Have Another;Country House;Always Dreaming;Nyquist;Street Sense;Animal Kingdom',
+ 'Authentic;Orb;Super Saver;Mage;Mystik Dan;Sovereignty;Giacomo',
+ 'War Emblem;Monarchos;Mandaloun',
+ 'Fusaichi Pegasus'],
+ x:{'medina spirit':'Crossed first in 2021, then was disqualified. Mandaloun was elevated.','maximum security':'Crossed first in 2019, then was disqualified for interference.','secretariat|seattle slew|affirmed|seabiscuit':'Before 2000, or never.','zenyatta|arrogate|flightline':'Never won the Derby.'}},
+
+/* ---------------- soccer ---------------- */
+{id:'ucl-winners',c:'Soccer',q:'Name a club that has won the European Cup or Champions League',n:'1956–2025',t:[
+ 'Real Madrid;Barcelona|barca;Bayern Munich|bayern|bayern munchen;Liverpool;AC Milan|milan;Manchester United|man utd|man united',
+ 'Chelsea;Inter Milan|inter|internazionale;Juventus|juve;Manchester City|man city;Ajax;Paris Saint-Germain|psg',
+ 'Porto|fc porto;Borussia Dortmund|dortmund|bvb;Benfica;Celtic;Nottingham Forest|forest',
+ 'Aston Villa|villa;Marseille|olympique de marseille;PSV Eindhoven|psv;Feyenoord;Hamburg|hamburger sv|hsv',
+ 'Steaua Bucharest|steaua|fcsb;Red Star Belgrade|red star|crvena zvezda'],
+ x:{'arsenal':'Runner-up in 2006.','atletico madrid|atletico':'Lost three finals.','tottenham|spurs':'Runner-up in 2019.','valencia':'Lost the 2000 and 2001 finals.','reims|stade de reims|saint etienne':'Runner-up, never champion.'}},
+
+{id:'epl-clubs',c:'Soccer',q:'Name a club that has played in the Premier League',n:'1992–93 to 2025–26',t:[
+ 'Manchester United|man utd|man united;Liverpool;Arsenal;Chelsea;Manchester City|man city;Tottenham Hotspur|tottenham|spurs',
+ 'Newcastle United|newcastle;Everton;West Ham United|west ham;Aston Villa|villa;Leicester City|leicester;Leeds United|leeds;Southampton;Wolverhampton Wanderers|wolves|wolverhampton',
+ 'Crystal Palace|palace;Brighton & Hove Albion|brighton;Fulham;Brentford;Nottingham Forest|forest;AFC Bournemouth|bournemouth;Burnley;Sunderland;Blackburn Rovers|blackburn;Sheffield United|sheffield utd;Norwich City|norwich;Watford;West Bromwich Albion|west brom|wba;Stoke City|stoke;Middlesbrough|boro;Bolton Wanderers|bolton',
+ 'Ipswich Town|ipswich;Luton Town|luton;Queens Park Rangers|qpr;Hull City|hull;Swansea City|swansea;Wigan Athletic|wigan;Portsmouth;Birmingham City|birmingham;Derby County|derby;Coventry City|coventry;Charlton Athletic|charlton;Reading;Sheffield Wednesday|wednesday;Cardiff City|cardiff;Huddersfield Town|huddersfield;Wimbledon',
+ 'Blackpool;Bradford City|bradford;Oldham Athletic|oldham;Swindon Town|swindon;Barnsley'],
+ x:{'celtic|rangers|hearts|aberdeen':'Scottish.','millwall|preston|preston north end|bristol city|leyton orient|plymouth|wrexham':'Never played in the Premier League.','sheffield':'Which one? United or Wednesday.'}},
+
+/* ---------------- Olympics & international ---------------- */
+{id:'olympic-hosts',c:'Olympics',q:'Name a country that has hosted the Olympics',n:'Summer or Winter, through 2026',t:[
+ 'United States|usa|us|america;China;Japan;United Kingdom|great britain|britain|england|uk;France;Greece',
+ 'Brazil;Australia;Canada;Italy;Germany|west germany;Russia;South Korea|korea;Spain;Mexico',
+ 'Norway;Sweden;Switzerland;Austria;Netherlands|holland;Finland;Belgium',
+ 'Soviet Union|ussr',
+ 'Yugoslavia'],
+ x:{'bosnia|bosnia and herzegovina':'Sarajevo hosted in 1984, when it was part of Yugoslavia. Try that.','india|south africa|argentina|egypt|turkey|qatar':'Has never hosted a Summer or Winter Games.'}},
+
+{id:'mwc-hosts',c:'Soccer',q:'Name a country that hosted a men’s World Cup',n:'1930–2022',t:[
+ 'United States|usa|us;Brazil;Qatar;Germany|west germany',
+ 'Russia;France;South Africa;Mexico;Italy',
+ 'Japan;South Korea|korea;Spain;England',
+ 'Argentina;Uruguay',
+ 'Chile;Sweden;Switzerland'],
+ x:{'canada':'Canada co-hosted in 2026, after this window.','colombia':'Colombia was awarded 1986 but withdrew. Mexico stepped in.'}},
+
+{id:'paris-sports',c:'Olympics',q:'Name a sport or discipline at the Paris 2024 Olympics',t:[
+ 'Swimming;Track and field|athletics|track;Gymnastics|artistic gymnastics;Basketball;Soccer|football;Tennis;Volleyball;Boxing',
+ 'Diving;Beach volleyball;Golf;Wrestling;Fencing;Cycling;Rowing;Skateboarding;Surfing;Weightlifting;Archery;Judo;Water polo;Equestrian;Table tennis|ping pong;Badminton',
+ 'Breaking|breakdancing;Sport climbing|climbing;Rugby sevens|rugby;Handball;Field hockey;Sailing;Shooting;Taekwondo;Triathlon;Canoe sprint|canoe|kayak|canoeing|kayaking;BMX racing|bmx;3x3 basketball|3 on 3 basketball|three on three;Trampoline;Rhythmic gymnastics;Road cycling',
+ 'Modern pentathlon|pentathlon;Artistic swimming|synchronized swimming;Mountain biking|mountain bike;Track cycling',
+ 'Marathon swimming|open water swimming;BMX freestyle|freestyle bmx;Canoe slalom|slalom|whitewater'],
+ x:{'baseball|softball':'Out after Tokyo. Back for LA28.','karate':'Only in Tokyo 2020.','cricket|lacrosse|squash|flag football':'Coming at LA28, not in Paris.','ice hockey|curling|skiing':'Winter sport.','pickleball|darts|esports|chess':'Not an Olympic sport.'}},
+
+{id:'winter-26',c:'Olympics',q:'Name a sport or event at the 2026 Winter Olympics',n:'Milano Cortina',t:[
+ 'Figure skating;Ice hockey|hockey;Alpine skiing|alpine;Snowboarding|snowboard;Bobsled|bobsleigh;Curling',
+ 'Speed skating;Luge;Ski jumping;Cross-country skiing|cross country;Biathlon;Skeleton;Short track|short track speed skating;Freestyle skiing|freestyle',
+ 'Halfpipe;Slalom;Giant slalom;Super-G|super g;Downhill;Moguls;Aerials;Ski cross;Big air;Slopestyle;Snowboard cross|boardercross',
+ 'Nordic combined;Ice dance|ice dancing;Pairs skating|pairs;Parallel giant slalom;Mass start',
+ 'Ski mountaineering|skimo;Dual moguls;Monobob;Team combined|alpine combined'],
+ x:{'skiing':'Be more specific. Alpine, cross-country, freestyle...','bandy|ice climbing|snowmobile|ice fishing|sledding':'Not on the Olympic program.','skateboarding|surfing':'Summer sport.'}},
+
+{id:'track-events',c:'Olympics',q:'Name an Olympic track and field event',n:'Paris 2024 program',t:[
+ '100m|100 m|100 meters|100 metres|100 meter dash|100 meter;Marathon;200m|200 m|200 meters|200 metres|200 meter;400m|400 m|400 meters|400 metres|400 meter;Long jump;High jump;Pole vault',
+ '800m|800 m|800 meters|800 metres;1500m|1500 m|1500 meters|1500 metres|metric mile;4x100m relay|4x100|4 x 100|4 by 100;4x400m relay|4x400|4 x 400|4 by 400;110m hurdles|110 hurdles|110 m hurdles|110 meter hurdles;Javelin|javelin throw;Shot put;Discus|discus throw;Triple jump;Decathlon',
+ '5000m|5000 m|5000 meters|5k;10,000m|10000m|10000 meters|10 000m|10k;100m hurdles|100 hurdles|100 m hurdles|100 meter hurdles;400m hurdles|400 hurdles|400 m hurdles|400 meter hurdles;Heptathlon;Hammer throw|hammer;3000m steeplechase|steeplechase|steeple',
+ '20km race walk|race walk|racewalk|20k walk;Mixed 4x400m relay|mixed relay|mixed 4x400',
+ 'Marathon race walk mixed relay|race walk relay|marathon walk relay'],
+ x:{'mile|the mile':'Not an Olympic distance. Try 1500m.','hurdles|relay|sprint':'Name the specific event.','50km race walk|50k walk':'Dropped after Tokyo.','60m|60 meters':'An indoor event.'}},
+
+{id:'miracle-on-ice',c:'Olympics',q:'Name a player on the 1980 U.S. “Miracle on Ice” team',p:true,t:[
+ 'Mike Eruzione;Jim Craig',
+ 'Mark Johnson;Neal Broten;Ken Morrow;Dave Christian',
+ 'Mike Ramsey;Jack O’Callahan;Rob McClanahan;Buzz Schneider;Mark Pavelich',
+ 'Dave Silk;John Harrington;Bill Baker;Steve Christoff;Phil Verchota',
+ 'Eric Strobel;Bob Suter;Mark Wells;Steve Janaszak'],
+ x:{'herb brooks|brooks':'The coach, not a player.','al michaels|michaels':'He called the game.','vladislav tretiak|tretiak':'The Soviet goalie, pulled after the first period.'}},
+
+/* ---------------- trophies ---------------- */
+{id:'trophies',c:'Multi-sport',q:'Name a sports trophy or award, by its proper name',n:'Leagues, college, golf, tennis, rivalry games',t:[
+ 'Stanley Cup;Heisman Trophy|heisman;Lombardi Trophy|vince lombardi trophy|lombardi;Larry O’Brien Trophy|larry obrien|larry o brien|obrien trophy;Commissioner’s Trophy|commissioners trophy;Cy Young Award|cy young;Green Jacket;Claret Jug',
+ 'Conn Smythe Trophy|conn smythe;Hart Trophy|hart memorial trophy;Vezina Trophy|vezina;Norris Trophy|norris;Calder Trophy|calder memorial trophy;Art Ross Trophy|art ross;Gold Glove|rawlings gold glove;Silver Slugger;Ryder Cup;Davis Cup;Borg-Warner Trophy|borg warner;Ballon d’Or|ballon dor;Presidents’ Trophy|presidents trophy;Naismith Award|naismith trophy;Wooden Award|john r wooden award;Webb Ellis Cup',
+ 'Wanamaker Trophy;Bill Russell Trophy|bill russell finals mvp;Pete Rozelle Trophy;Walter Payton Man of the Year|walter payton award;Hank Aaron Award;Jules Rimet Trophy|jules rimet;Lady Byng Trophy|lady byng;Selke Trophy|frank j selke trophy|selke;Ted Lindsay Award;Jack Adams Award;Rocket Richard Trophy|maurice richard trophy;Maurice Podoloff Trophy|podoloff;Biletnikoff Award;Doak Walker Award;Davey O’Brien Award|davey obrien;Outland Trophy;Butkus Award;Maxwell Award;Grey Cup;Roberto Clemente Award',
+ 'Prince of Wales Trophy;Clarence S. Campbell Bowl|campbell bowl|clarence campbell bowl;Lamar Hunt Trophy;George Halas Trophy;Larry Bird Trophy;Magic Johnson Trophy;Bronko Nagurski Trophy;Walter Camp Award;Jim Thorpe Award;Lou Groza Award;Ray Guy Award;John Mackey Award;Chuck Bednarik Award;Lombardi Award;Calder Cup;Jack Nicklaus Award;Vardon Trophy;Solheim Cup;Presidents Cup;Walker Cup;Billie Jean King Cup|fed cup;Laver Cup;Little Brown Jug;Paul Bunyan’s Axe|paul bunyans axe;Floyd of Rosedale;Old Oaken Bucket;Commander-in-Chief’s Trophy|commander in chiefs trophy|commander in chief trophy;Mariano Rivera Award;Trevor Hoffman Award',
+ 'Venus Rosewater Dish;Coupe des Mousquetaires;Suzanne Lenglen Cup|coupe suzanne lenglen;Norman Brookes Challenge Cup|norman brookes cup;Daphne Akhurst Memorial Cup|daphne akhurst cup;Old Brass Spittoon;Jeweled Shillelagh;Megaphone Trophy;Land Grant Trophy;Golden Hat;Victory Bell;Curtis Cup;Edgar Martinez Award;Payne Stewart Award;Paul Bunyan Trophy;Apple Cup;Stanford Axe'],
+ x:{'mvp|most valuable player|rookie of the year|all star|cy':'Too generic. Name the trophy.','super bowl ring|world series ring|ring|championship ring':'A ring, not a trophy.','world cup':'Name the trophy itself.'}}
+];
+
+
+/* DEEP BENCH question bank, part 2. Same format as bank.js.
+   These get appended to BANK at build time. */
+const BANK_MORE = [
+/* ---------------- drafts ---------------- */
+{id:'nfl-first-picks',c:'NFL',q:'Name a No. 1 overall pick in the NFL Draft',n:'1990–2025',p:true,t:[
+ 'Peyton Manning;Eli Manning;Joe Burrow;Andrew Luck;Cam Newton;Michael Vick;Caleb Williams;Trevor Lawrence',
+ 'Baker Mayfield;Kyler Murray;Matthew Stafford;Jared Goff;Myles Garrett;Bryce Young;Carson Palmer;Sam Bradford;Jameis Winston;Alex Smith;Drew Bledsoe;Jadeveon Clowney;JaMarcus Russell;Keyshawn Johnson;Mario Williams',
+ 'Cam Ward;Tim Couch;David Carr;Orlando Pace;Jake Long;Eric Fisher;Travon Walker;Jeff George;Ki-Jana Carter',
+ 'Steve Emtman;Russell Maryland;Dan Wilkinson|big daddy wilkinson;Courtney Brown',
+ ''],
+ x:{'tom brady|brady':'Pick 199 in 2000.','aaron rodgers|rodgers':'Pick 24 in 2005.','patrick mahomes|mahomes':'Pick 10 in 2017.','josh allen':'Pick 7 in 2018.','ryan leaf|leaf':'Went second in 1998, behind Peyton Manning.','travis hunter':'Went second in 2025.','chase young':'Went second in 2020.'}},
+
+{id:'nba-first-picks',c:'NBA',q:'Name a No. 1 overall pick in the NBA Draft',n:'1990–2025',p:true,t:[
+ 'LeBron James|lebron;Shaquille O’Neal|shaq|oneal;Tim Duncan;Allen Iverson;Victor Wembanyama|wemby|wembanyama;Zion Williamson|zion;Anthony Davis;Cooper Flagg',
+ 'Kyrie Irving;Derrick Rose;Yao Ming|yao;Dwight Howard;Blake Griffin;John Wall;Karl-Anthony Towns|kat|karl anthony towns;Anthony Edwards|ant;Ben Simmons;Chris Webber;Greg Oden;Andrew Wiggins;Cade Cunningham;Paolo Banchero',
+ 'Deandre Ayton;Markelle Fultz;Kwame Brown;Andrea Bargnani;Andrew Bogut;Elton Brand;Larry Johnson;Glenn Robinson;Anthony Bennett;Zaccharie Risacher',
+ 'Kenyon Martin;Joe Smith;Michael Olowokandi;Derrick Coleman',
+ ''],
+ x:{'kobe bryant|kobe':'Pick 13 in 1996.','luka doncic|luka':'Pick 3 in 2018.','kevin durant|durant':'Pick 2 in 2007, behind Greg Oden.','stephen curry|curry':'Pick 7 in 2009.','giannis antetokounmpo|giannis':'Pick 15 in 2013.','darko milicic|darko':'Pick 2 in 2003, behind LeBron.','ja morant|morant':'Pick 2 in 2019.'}},
+
+{id:'nhl-first-picks',c:'NHL',q:'Name a No. 1 overall pick in the NHL Draft',n:'2000–2025',p:true,t:[
+ 'Sidney Crosby|sid;Alex Ovechkin|ovi|ovechkin;Connor McDavid;Auston Matthews;Connor Bedard;Patrick Kane',
+ 'Steven Stamkos;John Tavares;Nathan MacKinnon;Jack Hughes;Rasmus Dahlin;Taylor Hall;Marc-André Fleury;Macklin Celebrini;Ilya Kovalchuk;Rick Nash;Aaron Ekblad',
+ 'Nico Hischier;Alexis Lafrenière;Owen Power;Juraj Slafkovský;Ryan Nugent-Hopkins|rnh|nugent hopkins;Erik Johnson;Rick DiPietro;Matthew Schaefer',
+ 'Nail Yakupov',
+ ''],
+ x:{'leon draisaitl|draisaitl':'Pick 3 in 2014.','evgeni malkin|malkin':'Pick 2 in 2004.','cale makar|makar':'Pick 4 in 2017.','jack eichel|eichel':'Pick 2 in 2015.','quinn hughes':'Pick 7 in 2018. Brother Jack went first in 2019.'}},
+
+/* ---------------- awards ---------------- */
+{id:'nba-finals-mvp',c:'NBA',q:'Name an NBA Finals MVP',n:'1969–2025',p:true,t:[
+ 'Michael Jordan|mj;LeBron James|lebron;Magic Johnson|magic;Kobe Bryant|kobe;Shaquille O’Neal|shaq|oneal;Tim Duncan;Stephen Curry|steph curry|steph;Larry Bird',
+ 'Kevin Durant|kd;Kawhi Leonard|kawhi;Dwyane Wade;Dirk Nowitzki|dirk;Hakeem Olajuwon|hakeem;Kareem Abdul-Jabbar|kareem|abdul jabbar;Giannis Antetokounmpo|giannis;Nikola Jokić;Paul Pierce;Isiah Thomas;Tony Parker;Wilt Chamberlain|wilt;Jerry West',
+ 'Andre Iguodala|iggy;Chauncey Billups;Jaylen Brown;Shai Gilgeous-Alexander|sga|shai;Joe Dumars;James Worthy;Moses Malone;Bill Walton;Willis Reed;John Havlicek;Rick Barry',
+ 'Dennis Johnson;Wes Unseld;Cedric Maxwell;Jo Jo White',
+ ''],
+ x:{'scottie pippen|pippen':'Six rings. Jordan won all six Finals MVPs.','klay thompson|draymond green':'Rings, but no Finals MVP.','jayson tatum|tatum':'Jaylen Brown won it in 2024.','karl malone|charles barkley':'Never won a title.','bill russell':'The award is named for him, but it started in 1969, his final season, and went to Jerry West.'}},
+
+{id:'mlb-mvps',c:'MLB',q:'Name an MLB MVP',n:'AL or NL, 2000–2025',p:true,t:[
+ 'Shohei Ohtani|ohtani;Aaron Judge;Mike Trout;Barry Bonds;Albert Pujols;Alex Rodriguez|arod|a rod;Mookie Betts;Bryce Harper',
+ 'Miguel Cabrera|miggy;Ichiro Suzuki|ichiro;José Altuve;Clayton Kershaw;Justin Verlander;Buster Posey;Kris Bryant;Freddie Freeman;Ronald Acuña Jr.|ronald acuna|acuna;Christian Yelich;Cody Bellinger;Giancarlo Stanton;Paul Goldschmidt;Joey Votto',
+ 'Dustin Pedroia;Joe Mauer;Josh Hamilton;Ryan Howard;Jimmy Rollins;Andrew McCutchen|cutch;Josh Donaldson;Ryan Braun;Vladimir Guerrero|vlad guerrero;José Abreu',
+ 'Jason Giambi;Miguel Tejada;Justin Morneau;Jeff Kent',
+ ''],
+ x:{'vladimir guerrero jr|vlad jr':'Runner-up in 2021, no MVP. His father won in 2004.','cal raleigh|raleigh':'Runner-up to Judge in 2025.','derek jeter|jeter|david ortiz|ortiz':'Never won MVP.','juan soto|soto':'No MVP through 2025.','manny ramirez':'Never won MVP.'}},
+
+{id:'hart-trophy',c:'NHL',q:'Name a Hart Trophy winner (NHL MVP)',n:'1980–2025',p:true,t:[
+ 'Wayne Gretzky|gretzky|the great one;Mario Lemieux|lemieux;Sidney Crosby|sid;Alex Ovechkin|ovi|ovechkin;Connor McDavid',
+ 'Mark Messier;Jaromír Jágr;Dominik Hašek;Joe Sakic;Peter Forsberg;Patrick Kane;Auston Matthews;Nathan MacKinnon;Leon Draisaitl;Nikita Kucherov;Carey Price;Evgeni Malkin',
+ 'Brett Hull;Eric Lindros;Sergei Fedorov;Chris Pronger;Martin St. Louis|st louis;Joe Thornton|jumbo joe;Henrik Sedin;Corey Perry;Taylor Hall;Connor Hellebuyck',
+ 'José Théodore',
+ ''],
+ x:{'patrick roy|roy|steve yzerman|yzerman':'Never won the Hart.','bobby orr|orr':'Won three, all before 1980.','cale makar|makar':'Norris and Conn Smythe, but no Hart.','daniel sedin':'Henrik’s twin won the Hart. Daniel won the Art Ross.'}},
+
+/* ---------------- racing ---------------- */
+{id:'indy-500',c:'Motorsports',q:'Name an Indianapolis 500 winner',n:'1980–2025',p:true,t:[
+ 'Hélio Castroneves|helio;Al Unser Jr.|little al;Rick Mears;Scott Dixon;Dario Franchitti;Juan Pablo Montoya|montoya;Emerson Fittipaldi;Al Unser',
+ 'Dan Wheldon;Tony Kanaan;Josef Newgarden;Will Power;Álex Palou;Takuma Sato;Danny Sullivan;Bobby Rahal;Jacques Villeneuve;Bobby Unser',
+ 'Ryan Hunter-Reay|rhr|hunter reay;Alexander Rossi;Simon Pagenaud;Marcus Ericsson;Sam Hornish Jr.|sam hornish;Gil de Ferran|de ferran;Arie Luyendyk;Johnny Rutherford;Tom Sneva',
+ 'Buddy Rice;Buddy Lazier;Eddie Cheever;Kenny Bräck;Gordon Johncock',
+ ''],
+ x:{'mario andretti':'Won in 1969, before the window.','michael andretti|marco andretti':'Never won it.','danica patrick|danica':'Finished third in 2009.','aj foyt|a j foyt|foyt':'Four wins, all before 1980.','tony stewart|kyle larson|larson':'Raced it, never won it.'}},
+
+{id:'daytona-500',c:'Motorsports',q:'Name a Daytona 500 winner',n:'1990–2025',p:true,t:[
+ 'Dale Earnhardt;Jeff Gordon;Dale Earnhardt Jr.|dale jr|junior;Jimmie Johnson;Denny Hamlin;Joey Logano',
+ 'Kevin Harvick;Matt Kenseth;Michael Waltrip;Dale Jarrett;Kurt Busch;William Byron;Austin Dillon;Ryan Newman;Sterling Marlin',
+ 'Trevor Bayne;Jamie McMurray;Austin Cindric;Michael McDowell;Ricky Stenhouse Jr.|ricky stenhouse;Ward Burton;Davey Allison;Ernie Irvan',
+ 'Derrike Cope',
+ ''],
+ x:{'richard petty|petty':'Seven wins, all before 1990.','tony stewart|stewart':'Never won it.','mark martin':'Lost the 2007 race by inches.','kyle busch':'No Daytona 500 win through 2025.','darrell waltrip':'Won in 1989, one year early. Michael is his brother.'}},
+
+{id:'nascar-champs',c:'Motorsports',q:'Name a NASCAR Cup Series champion',n:'1970–2025',p:true,t:[
+ 'Richard Petty|the king;Dale Earnhardt;Jeff Gordon;Jimmie Johnson;Tony Stewart',
+ 'Kyle Busch;Joey Logano;Kevin Harvick;Chase Elliott;Kyle Larson;Darrell Waltrip;Bill Elliott;Rusty Wallace;Matt Kenseth',
+ 'Terry Labonte;Bobby Labonte;Kurt Busch;Brad Keselowski;Martin Truex Jr.|martin truex;Ryan Blaney;Dale Jarrett;Alan Kulwicki;Cale Yarborough',
+ 'Bobby Allison;Benny Parsons',
+ 'Bobby Isaac'],
+ x:{'dale earnhardt jr|dale jr':'Never won a Cup title.','denny hamlin|hamlin':'No Cup title through 2025.','mark martin':'Runner-up five times.','david pearson|pearson':'Three titles, all in the 1960s.','danica patrick':'Never won a Cup race.'}},
+
+/* ---------------- college ---------------- */
+{id:'cws-champs',c:'College',q:'Name a school that has won the College World Series',n:'Through 2025',t:[
+ 'LSU;USC|southern california;Texas;Miami',
+ 'Arizona State|asu;Vanderbilt|vandy;Oregon State;South Carolina;Florida;Ole Miss|mississippi;Mississippi State;Tennessee;Virginia|uva;Arizona;Cal State Fullerton|fullerton;UCLA;Stanford',
+ 'Coastal Carolina;Georgia;Oklahoma;Minnesota;Fresno State;Pepperdine',
+ 'Michigan;Oklahoma State;Ohio State;California|cal',
+ 'Wake Forest;Holy Cross'],
+ x:{'florida state|fsu':'Many trips to Omaha, no title.','texas a and m|texas am':'Runner-up to Tennessee in 2024.','north carolina|unc':'Runner-up in 2006 and 2007.','clemson|rice':'Never won it.'}},
+
+{id:'fbs-nicknames',c:'College',q:'Name an FBS college football team nickname',n:'2025 season',t:[
+ 'Crimson Tide|tide;Buckeyes;Wolverines;Fighting Irish|irish;Longhorns;Trojans;Tigers;Bulldogs',
+ 'Gators;Seminoles|noles;Hurricanes|canes;Nittany Lions;Sooners;Volunteers|vols;Ducks;Bruins;Badgers;Cornhuskers|huskers;Aggies;Wildcats;Tar Heels;Blue Devils;Hawkeyes;Spartans;Huskies;Jayhawks;Razorbacks|hogs;Gamecocks;Rebels;Bears;Cowboys;Cougars;Eagles;Panthers',
+ 'Horned Frogs;Red Raiders;Cyclones;Mountaineers;Buffaloes|buffs;Utes;Sun Devils;Cavaliers|hoos|wahoos;Hokies;Cardinals;Orange;Hoosiers;Boilermakers;Fighting Illini|illini;Golden Gophers|gophers;Cardinal;Terrapins|terps;Scarlet Knights;Commodores;Bearcats;Wolfpack;Demon Deacons|deacs;Yellow Jackets;Golden Bears;Knights;Mustangs;Broncos;Aztecs;Rams;Beavers;Falcons;Black Knights;Midshipmen;Owls;Rockets;Bulls;Pirates',
+ 'Rainbow Warriors;Wolf Pack;Lobos;Miners;Mean Green;Green Wave;Golden Hurricane;Roadrunners;Blazers;Thundering Herd;Hilltoppers;Blue Raiders;Ragin’ Cajuns|ragin cajuns|cajuns;Warhawks;Red Wolves;Jaguars;Golden Eagles;Bobcats;Chanticleers;Monarchs;Dukes;Chippewas;Golden Flashes;RedHawks;Zips;Minutemen;Flames;49ers',
+ 'Bearkats;Blue Hens'],
+ x:{'zags|bulldogs gonzaga|hoyas|friars|musketeers|bluejays|golden griffins|explorers':'No FBS football team.','griz|grizzlies|bison':'An FCS program.'}},
+
+{id:'bowl-games',c:'College',q:'Name a college football bowl game, past or present',n:'Sponsor names count',t:[
+ 'Rose Bowl|rose;Sugar Bowl|sugar;Orange Bowl|orange;Cotton Bowl|cotton;Fiesta Bowl|fiesta',
+ 'Peach Bowl|peach|chick fil a bowl;Citrus Bowl|citrus|capital one bowl|florida citrus bowl|tangerine bowl;Gator Bowl|gator|taxslayer bowl;Alamo Bowl|alamo;Holiday Bowl|holiday;Sun Bowl|sun;Liberty Bowl|liberty;ReliaQuest Bowl|reliaquest|outback bowl|outback|hall of fame bowl',
+ 'Music City Bowl|music city;Las Vegas Bowl;Pinstripe Bowl|pinstripe;Pop-Tarts Bowl|pop tarts bowl|cheez it bowl|camping world bowl|russell athletic bowl|champs sports bowl;Texas Bowl;Independence Bowl;Armed Forces Bowl;Military Bowl;Birmingham Bowl;Hawaii Bowl;New Mexico Bowl;New Orleans Bowl;Duke’s Mayo Bowl|dukes mayo bowl|belk bowl|meineke car care bowl;Fenway Bowl;GameAbove Sports Bowl|quick lane bowl|motor city bowl|little caesars bowl;Bluebonnet Bowl',
+ 'Boca Raton Bowl;Camellia Bowl;Cure Bowl;Famous Idaho Potato Bowl|idaho potato bowl|humanitarian bowl;First Responder Bowl|heart of dallas bowl;Frisco Bowl;Gasparilla Bowl|st petersburg bowl;LA Bowl;Myrtle Beach Bowl;Arizona Bowl;Rate Bowl|guaranteed rate bowl|cactus bowl|insight bowl|copper bowl;Bahamas Bowl;Aloha Bowl;Freedom Bowl;Poinsettia Bowl;Emerald Bowl|kraft fight hunger bowl|foster farms bowl|redbox bowl',
+ '68 Ventures Bowl|lendingtree bowl|godaddy bowl|mobile alabama bowl|gmac bowl;Salad Bowl;Bacardi Bowl;Garden State Bowl;Oahu Bowl;Seattle Bowl;Raisin Bowl;Cigar Bowl;Mercy Bowl;Gotham Bowl;Delta Bowl;Dixie Bowl'],
+ x:{'super bowl|pro bowl|puppy bowl':'Not a college bowl.','iron bowl|egg bowl':'A rivalry game, not a bowl game.','national championship|cfp':'Name the bowl itself.'}},
+
+/* ---------------- places ---------------- */
+{id:'olympic-cities',c:'Olympics',q:'Name a city that has hosted the Olympics',n:'Summer or Winter, through 2026',t:[
+ 'Los Angeles|la;Paris;London;Beijing;Tokyo;Atlanta;Athens;Sydney;Rio de Janeiro|rio',
+ 'Salt Lake City|salt lake;Lake Placid;Vancouver;Sochi;Barcelona;Seoul;Moscow;Montreal;Munich;Berlin;Rome;Mexico City;Calgary;Turin|torino;Pyeongchang;Nagano;Lillehammer;Milan|milano',
+ 'Sarajevo;Sapporo;Innsbruck;Squaw Valley|olympic valley|palisades tahoe;St. Louis|saint louis;Melbourne;Helsinki;Amsterdam;Stockholm;Oslo;Grenoble;Albertville;Cortina d’Ampezzo|cortina|cortina dampezzo',
+ 'St. Moritz|saint moritz;Garmisch-Partenkirchen|garmisch;Chamonix;Antwerp',
+ ''],
+ x:{'brisbane':'Awarded the 2032 Games.','denver':'Won 1976, then voters refused to fund it.','chicago':'Lost the 2016 vote.','new york|nyc':'Bid for 2012 and lost to London.','istanbul|madrid':'Bid several times, never won.','french alps|nice':'The 2030 Winter host, not yet.'}},
+
+{id:'super-bowl-cities',c:'NFL',q:'Name a city that has hosted a Super Bowl',n:'Super Bowls I–LX',t:[
+ 'New Orleans;Miami|miami gardens|south florida;Los Angeles|la',
+ 'Tampa;Pasadena;Houston;Atlanta;San Diego;Glendale;Las Vegas|paradise',
+ 'Minneapolis;Indianapolis;Arlington|dallas;East Rutherford|new jersey;Santa Clara|san francisco|bay area;Detroit;Inglewood;Jacksonville',
+ 'Tempe;Pontiac',
+ 'Stanford|palo alto'],
+ x:{'phoenix':'Which suburb? Tempe or Glendale.','new york|nyc':'MetLife is in East Rutherford, New Jersey.','seattle|chicago|boston|philadelphia|denver|cleveland|green bay|kansas city|washington|baltimore|pittsburgh|charlotte|nashville|buffalo|cincinnati':'Has never hosted a Super Bowl.'}},
+
+{id:'major-courses',c:'Golf',q:'Name a course that has hosted a men’s golf major',n:'Any year',t:[
+ 'Augusta National|augusta;Pebble Beach;St Andrews|st andrews old course|the old course;Pinehurst|pinehurst no 2;Oakmont',
+ 'Bethpage Black|bethpage;Torrey Pines;Shinnecock Hills|shinnecock;Winged Foot;Whistling Straits;Valhalla;Carnoustie;Kiawah Island|kiawah|ocean course;Merion;Olympic Club;Royal Birkdale|birkdale;Muirfield;Quail Hollow;Royal Portrush|portrush;Southern Hills;Baltusrol;Medinah;Oak Hill',
+ 'Congressional;Oakland Hills;Hazeltine;Chambers Bay;Erin Hills;The Country Club|brookline;Royal Troon|troon;Turnberry;Royal Liverpool|hoylake;Royal Lytham & St Annes|royal lytham|lytham;Royal St George’s|royal st georges|sandwich;Riviera;Bellerive;Harding Park|tpc harding park;Atlanta Athletic Club;Cherry Hills;Los Angeles Country Club|lacc',
+ 'Inverness;Olympia Fields;Sahalee;Kemper Lakes;Crooked Stick;Shoal Creek;PGA National;Firestone;Oak Tree;Aronimink;Canterbury;Colonial;Scioto;Prestwick;Musselburgh',
+ 'Myopia Hunt Club|myopia;Newport Country Club;Inwood;Interlachen;Northwood;Royal Cinque Ports|deal;Prince’s|princes'],
+ x:{'tpc sawgrass|sawgrass':'Home of The Players, which isn’t a major.','east lake':'Hosts the Tour Championship.','bandon dunes|pine valley|cypress point|national golf links':'Famous, but no men’s major.'}},
+
+{id:'old-ballparks',c:'MLB',q:'Name a former MLB ballpark',n:'No longer an MLB home',t:[
+ 'Ebbets Field;Shea Stadium|shea;Polo Grounds;Tiger Stadium|briggs stadium|navin field;Candlestick Park|candlestick|3com park;Old Yankee Stadium|original yankee stadium',
+ 'Comiskey Park|old comiskey;Forbes Field;Crosley Field;Three Rivers Stadium;Veterans Stadium|the vet;Astrodome;Kingdome;Metrodome|hubert h humphrey metrodome;Oakland Coliseum|oakland alameda coliseum|ringcentral coliseum;Turner Field;Jack Murphy Stadium|qualcomm stadium|san diego stadium;Riverfront Stadium|cinergy field',
+ 'Sportsman’s Park|sportsmans park;Busch Memorial Stadium|old busch stadium;County Stadium|milwaukee county stadium;Memorial Stadium;Shibe Park|connie mack stadium;Griffith Stadium;Braves Field;Atlanta–Fulton County Stadium|fulton county stadium;Cleveland Municipal Stadium|cleveland stadium;Olympic Stadium|big o;Exhibition Stadium;Arlington Stadium;Globe Life Park|ballpark in arlington|rangers ballpark in arlington;Mile High Stadium;Joe Robbie Stadium|pro player stadium|sun life stadium;RFK Stadium',
+ 'Jarry Park;Seals Stadium;Sick’s Stadium|sicks stadium;Municipal Stadium (Kansas City)|kansas city municipal stadium;Los Angeles Memorial Coliseum|la coliseum;Hilltop Park;Baker Bowl;League Park;South End Grounds;Huntington Avenue Grounds',
+ 'Wrigley Field (Los Angeles)|la wrigley field|los angeles wrigley field;Hiram Bithorn Stadium;West Side Grounds;Palace of the Fans;Robison Field'],
+ x:{'fenway park|fenway|wrigley field|wrigley|dodger stadium|yankee stadium|tropicana field|kauffman stadium|angel stadium':'Still an MLB home.','sutter health park':'The A’s home now.'}},
+
+{id:'wc-nations',c:'Soccer',q:'Name a country that has played in a men’s World Cup',n:'1930–2022. Predecessor nations count.',t:[
+ 'Brazil;Germany|west germany;Argentina;Italy;France;England;Spain;United States|usa|us|america;Mexico;Netherlands|holland;Portugal',
+ 'Uruguay;Belgium;Croatia;Japan;South Korea|korea;Sweden;Switzerland;Denmark;Colombia;Chile;Cameroon;Nigeria;Morocco;Senegal;Ghana;Australia;Costa Rica;Canada;Russia|soviet union|ussr;Poland;Serbia|yugoslavia|serbia and montenegro;Saudi Arabia;Iran;Qatar;Scotland;Ireland|republic of ireland;Wales;Ecuador;Paraguay;Peru;Tunisia;Egypt;South Africa;Ivory Coast|cote divoire;Algeria',
+ 'Czech Republic|czechoslovakia|czechia;Hungary;Austria;Romania;Bulgaria;Turkey;Norway;Greece;Northern Ireland;Honduras;Jamaica;Bolivia;China;North Korea;Ukraine;Slovakia;Slovenia;Bosnia and Herzegovina|bosnia;Iceland;Panama;New Zealand;Trinidad and Tobago|trinidad',
+ 'El Salvador;Haiti;Cuba;Kuwait;Iraq;United Arab Emirates|uae;Israel;East Germany;Togo;Angola;Zaire|dr congo|democratic republic of the congo',
+ 'Dutch East Indies|indonesia'],
+ x:{'india':'Qualified in 1950, then withdrew.','cape verde|curacao|jordan|uzbekistan':'Debuted in 2026, after this window.','finland|venezuela|syria|guatemala|luxembourg|philippines':'Has never played at a men’s World Cup.'}},
+
+/* ---------------- culture ---------------- */
+{id:'mascots',c:'Multi-sport',q:'Name a mascot of an NFL, MLB, NBA or NHL team',t:[
+ 'Phillie Phanatic|phanatic;Gritty;Mr. Met|mr met;Benny the Bull|benny;Youppi!|youppi',
+ 'Fredbird;Bernie Brewer;Wally the Green Monster|wally;Slider;Pirate Parrot;Mr. Red;Orbit;Swoop;Blitz;Sir Purr;Miles;Rocky (Nuggets)|rocky;Go the Gorilla|the gorilla|suns gorilla;Clutch the Bear|clutch;Hugo the Hornet|hugo;Harry the Hawk|harry;Lucky the Leprechaun|lucky;Carlton the Bear|carlton;Billy the Marlin;Dinger;Sluggerrr|slugger',
+ 'Mariner Moose|moose;Paws;TC Bear|tc;Lou Seal;Swinging Friar|friar;Raymond;Ace (Blue Jays)|ace;Clark the Cub|clark;Southpaw;Screech;Gapper;Blooper;D. Baxter the Bobcat|baxter;Stomper;Mrs. Met|mrs met;The Oriole Bird|oriole bird;Who Dey;Steely McBeam;Poe;Rampage;Toro;Jaxson de Ville|jaxson;Freddie Falcon;Captain Fear;T-Rac|trac;Big Red;Viktor the Viking|viktor;Billy Buffalo;Pat Patriot;Rowdy;KC Wolf;Sourdough Sam;Staley Da Bear|staley;Roary;Blue (Colts)|blue;Gumbo;Chomps;T.D. (Dolphins)|td',
+ 'Major Tuddy;The Coyote (Spurs)|coyote;Champ (Mavericks)|champ;Burnie;Stuff the Magic Dragon|stuff;The Raptor|raptor;Bango;Moondog;Hooper;Franklin the Dog|franklin;Rumble the Bison|rumble;Grizz;Pierre the Pelican|pierre;Boomer (Pacers)|boomer;Crunch the Wolf|crunch;Jazz Bear;Slamson;G-Wiz|gwiz;Chuck the Condor|chuck;Blaze the Trail Cat|blaze;Bailey (Kings)|bailey;Wild Wing;Sabretooth;Stinger;Iceburgh;Slapshot;Spartacat;Harvey the Hound|harvey;Fin the Whale|fin;Gnash;ThunderBug|thunder bug;Stanley C. Panther|stanley c panther;Chance;Louie;Nordy;Mick E. Moose|mick e moose;S.J. Sharkie|sharkie;Buoy;Tommy Hawk;Al the Octopus;Blades the Bruin|blades;N.J. Devil|nj devil;Sparky the Dragon|sparky;Stormy;Rally Monkey',
+ 'Victor E. Green|victor e green;DJ Kitty;Rangers Captain;Rosie Red;Mr. Redlegs;Bonnie Brewer;Tessie;Hunter (Oilers)|hunter'],
+ x:{'yankees|dodgers|packers|giants|jets|raiders|knicks|lakers|rangers mascot':'That team has no official mascot.','big red (western kentucky)|aubie|bully|uga|bevo|ralphie|sparty|the tree|stanford tree|brutus|herbie husker':'A college mascot. Pro teams only.','mr peanut|ronald mcdonald':'Not a sports mascot.'}},
+
+{id:'sports-movies',c:'Movies',q:'Name a sports movie',n:'Feature films, not documentaries',t:[
+ 'Rocky|rocky ii|rocky iii|rocky iv|rocky v|rocky 2|rocky 3|rocky 4|rocky 5;Rudy;Remember the Titans;The Sandlot|sandlot;Space Jam|space jam a new legacy;Hoosiers;Field of Dreams;Moneyball;Happy Gilmore|happy gilmore 2;The Blind Side|blind side',
+ 'Major League|major league ii|major league 2;A League of Their Own;Caddyshack;Friday Night Lights;Miracle;The Mighty Ducks|mighty ducks|d2|d2 the mighty ducks|d3;Jerry Maguire;Creed|creed ii|creed iii|creed 2|creed 3;Raging Bull;Million Dollar Baby;Cool Runnings;Talladega Nights;Bull Durham;Any Given Sunday;The Waterboy|waterboy;Varsity Blues;Coach Carter;White Men Can’t Jump|white men cant jump;Air Bud;The Karate Kid|karate kid;Dodgeball;Ford v Ferrari|ford vs ferrari;42;The Natural;Rookie of the Year;Angels in the Outfield;Invincible;We Are Marshall;The Longest Yard|longest yard;Slap Shot;Tin Cup;Seabiscuit;Rush',
+ 'The Fighter;Cinderella Man;Ali;Days of Thunder;Chariots of Fire;Secretariat;Eight Men Out;The Bad News Bears|bad news bears;Little Giants;The Replacements;Brian’s Song|brians song;Draft Day;Necessary Roughness;Blue Chips;He Got Game;Love & Basketball|love and basketball;Glory Road;Teen Wolf;Semi-Pro;Kingpin;Blades of Glory;I, Tonya;Battle of the Sexes;King Richard;Challengers;The Wrestler;Foxcatcher;Warrior;Southpaw;The Iron Claw|iron claw;Air;Hustle;Bend It Like Beckham;Invictus;Eddie the Eagle;The Rookie;For Love of the Game;Fever Pitch;Goon;The Legend of Bagger Vance|bagger vance;Rocky Balboa;Hard Ball|hardball',
+ 'Above the Rim;Ladybugs;Little Big League;Mr. 3000;Trouble with the Curve;Youngblood;Mystery, Alaska;Sudden Death;The Greatest Game Ever Played;The Express;Victory|escape to victory;Goal!|goal the dream begins;Kicking & Screaming|kicking and screaming;She’s the Man|shes the man;Real Steel;Bloodsport;The Program;All the Right Moves;The Cutting Edge;Ice Princess;Stick It;Bring It On;Lords of Dogtown;Blue Crush;Gleaming the Cube;Vision Quest;The Hurricane;American Flyers;Breaking Away;The Mighty Macs;McFarland, USA|mcfarland usa;Million Dollar Arm',
+ 'The Pride of the Yankees|pride of the yankees;Requiem for a Heavyweight;Body and Soul;Somebody Up There Likes Me;Fat City;North Dallas Forty;Knute Rockne, All American|knute rockne;Bang the Drum Slowly;The Harder They Fall;Downhill Racer'],
+ x:{'the last dance|last dance|hoop dreams|when we were kings|free solo':'A documentary. Feature films only.','top gun|fast and furious|the fast and the furious|days of our lives':'Not a sports movie.','ted lasso|friday night lights tv|ballers|the white lotus':'A TV show.'}},
+
+{id:'sports-video-games',c:'Games',q:'Name a sports video game or series',t:[
+ 'Madden NFL|madden;FIFA|ea sports fc|ea fc;NBA 2K|2k;MLB The Show|the show;Wii Sports;Tony Hawk’s Pro Skater|tony hawk|thps;Rocket League',
+ 'NBA Jam;NHL (EA Sports)|ea sports nhl|nhl 94|nhl;Mario Kart;Punch-Out!!|punch out|mike tysons punch out;Tecmo Bowl|tecmo super bowl;College Football (EA Sports)|ncaa football|college football 25|ea sports college football;Fight Night;Skate|skate 3;Mario Tennis;Mario Golf;Gran Turismo;Forza|forza motorsport|forza horizon;Backyard Baseball|backyard football|backyard sports;NBA Live;Pro Evolution Soccer|pes|efootball;PGA Tour (EA Sports)|tiger woods pga tour|ea sports pga tour',
+ 'NFL Blitz|blitz;NBA Street;NFL Street;SSX;Mario Strikers;Top Spin;NFL 2K|espn nfl 2k5|nfl 2k5;MVP Baseball;Ken Griffey Jr. Baseball|griffey baseball;R.B.I. Baseball|rbi baseball;Football Manager;WWE 2K|smackdown|wwf smackdown;EA Sports UFC|ufc;Hot Shots Golf|everybodys golf;Excitebike;Golden Tee;Pong;Mario Superstar Baseball',
+ 'Blades of Steel;Double Dribble;Bases Loaded;Baseball Stars;Track & Field (Konami)|track and field;Mutant League Football;Sega Bass Fishing;Super Mega Baseball;Out of the Park Baseball|ootp;Kinect Sports;Ready 2 Rumble|ready to rumble;NBA Hangtime;Lakers versus Celtics|lakers vs celtics;Joe Montana Football;Bo Jackson Baseball',
+ 'Ten-Yard Fight|10 yard fight;Kick Off;Sensible Soccer;Jordan vs. Bird|jordan vs bird|one on one;Arch Rivals;Base Wars'],
+ x:{'call of duty|halo|fortnite|minecraft|zelda':'Not a sports game.','mario party':'A party game.'}},
+
+{id:'gear-brands',c:'Multi-sport',q:'Name a sports gear, equipment or athletic apparel brand',t:[
+ 'Nike;Adidas;Under Armour;Puma;Reebok;New Balance;Lululemon',
+ 'Asics;Converse;Champion;Wilson;Spalding;Rawlings;Jordan|air jordan|jordan brand;Fila;Vans;Hoka;On|on running;Brooks;Callaway;Titleist;TaylorMade|taylor made;Speedo;Russell Athletic|russell;Starter;Mitchell & Ness|mitchell and ness;Oakley',
+ 'Saucony;Mizuno;Skechers;Umbro;Kappa;Ellesse;Diadora;Le Coq Sportif;Lotto;Hummel;K-Swiss|k swiss;Salomon;Louisville Slugger;Easton;Bauer;CCM;Riddell;Ping;Head;Babolat;Yonex;Gymshark;Fabletics;Athleta;Alo|alo yoga;Vuori;Rhone;Franklin|franklin sports;Lacoste;Majestic',
+ 'Schutt;Warrior;STX;Cobra|cobra golf;Arena;TYR;Marucci;Victus;Anta;Li-Ning|li ning;Peak;Joma;Macron;Castore;Rapha;Specialized;Trek;Cannondale;Penn;Dunlop;Prince;Sergio Tacchini',
+ 'Assos;Erima;Xenith'],
+ x:{'gatorade|powerade|bodyarmor|prime':'A drink, not gear.','espn|dicks|dicks sporting goods|foot locker|fanatics':'A store or network, not a gear brand.'}},
+
+/* ---------------- how the games are played ---------------- */
+{id:'ball-sports',c:'Multi-sport',q:'Name a sport with “ball” in its name',t:[
+ 'Baseball;Basketball;Football|american football;Volleyball;Softball;Dodgeball',
+ 'Kickball;Handball;Racquetball;Pickleball;Paintball;Wiffle ball|whiffle ball;Netball;Tetherball;Beach volleyball;Flag football',
+ 'Wallyball;Stickball;Korfball;Goalball;Floorball;Broomball;Bocce ball;Gaelic football;Australian rules football|aussie rules football;Canadian football;Arena football;Sitting volleyball;Wheelchair basketball;Speedball;Punchball;Teqball;Slamball;Spikeball',
+ 'Fistball|faustball;Pushball;Padbol;Kin-Ball|kinball;Cycleball|radball;Bossaball',
+ 'Association football'],
+ x:{'soccer':'Call it association football and it counts.','golf|tennis|hockey|cricket|bowling|rugby|lacrosse|polo|billiards|croquet|squash|water polo':'Uses a ball, but “ball” isn’t in the name.','pinball|meatball|eyeball|screwball':'Nice try.'}},
+
+{id:'basketball-moves',c:'NBA',q:'Name a basketball shot or move',t:[
+ 'Layup|lay up;Dunk|slam dunk|slam;Jump shot|jumper;Three-pointer|three|3 pointer|trey|three point shot;Free throw|foul shot;Alley-oop|alley oop|oop',
+ 'Hook shot|hook;Sky hook|skyhook;Fadeaway|fade away;Floater|teardrop;Bank shot|bank;Crossover;Step-back|stepback;Euro step|eurostep;Behind-the-back|behind the back;Between the legs;Spin move',
+ 'Finger roll;Tip-in|tip in;Putback|put back;Reverse layup|reverse;Scoop shot|scoop;Dream Shake;Runner;Pull-up jumper|pull up;Turnaround jumper|turnaround;Hesitation|hesi;Post-up|post up;Pick and roll',
+ 'Windmill;Tomahawk;360 dunk|360;Baby hook;Up-and-under|up and under;Shammgod;Jab step;Pump fake|shot fake|ball fake;Backdoor cut|backdoor;Give-and-go|give and go;Lob;Double clutch',
+ 'Granny shot|underhand free throw;Set shot|two handed set shot;Jelly layup|jelly;Jump stop;Gather step|gather'],
+ x:{'traveling|double dribble|carrying':'A violation, not a move.','touchdown|home run|slap shot':'Wrong sport.'}},
+
+{id:'tennis-terms',c:'Tennis',q:'Name a tennis term',t:[
+ 'Ace;Deuce;Love;Serve;Forehand;Backhand;Volley;Fault',
+ 'Double fault;Advantage|ad;Let;Lob;Drop shot;Overhead|smash|overhead smash;Tiebreak|tiebreaker|tie break;Break point;Match point;Set point;Slice;Topspin;Baseline',
+ 'Passing shot;Half volley;Rally;Break of serve|break;Hold;Love game;Unforced error;Winner;Approach shot;Bagel;Breadstick;Golden set;Net cord;Service line;Hawk-Eye|hawkeye;Challenge;Grand Slam;Moonball;Tweener',
+ 'Super tiebreak|match tiebreak;Golden Slam;Ad court;Deuce court;Foot fault;Kick serve|kick;Flat serve;Chip and charge;Serve and volley;Lucky loser;Wild card;Walkover',
+ 'Bye;Tramlines|doubles alley;Pusher'],
+ x:{'birdie|bogey|strike|spare|touchdown|home run':'Wrong sport.','game set match':'Close. Name one of those on its own.'}},
+
+{id:'football-gear',c:'NFL',q:'Name a piece of football gear or equipment',t:[
+ 'Helmet;Shoulder pads;Cleats;Mouthguard|mouth guard|mouthpiece;Jersey;Football|ball|pigskin',
+ 'Face mask|facemask;Chinstrap|chin strap;Gloves;Thigh pads;Knee pads;Pants|football pants;Visor|eye shield;Eye black;Kicking tee|tee',
+ 'Hip pads;Tailbone pad;Girdle;Rib protector|rib pads|flak jacket;Neck roll;Arm sleeves|sleeves;Elbow pads;Towel;Wristband|play wristband|wrist coach;Cup|athletic cup|jockstrap',
+ 'Guardian Cap;Back plate|backplate;Hand warmer;Ankle tape|tape;Helmet radio|helmet speaker|green dot;Blocking sled|sled;Tackling dummy|dummy;Goalposts|goal post|uprights|goalpost',
+ 'Kicking net;Chains|first down chains|the chains;Pylon;Down marker|down box'],
+ x:{'bat|glove|racket|stick|puck|skates':'Wrong sport.','playbook':'Not gear.'}},
+
+{id:'skate-tricks',c:'Action sports',q:'Name a skateboarding trick',t:[
+ 'Ollie;Kickflip;Heelflip;Shove-it|pop shove it|shuvit|pop shuvit|shove it;50-50|fifty fifty;Boardslide',
+ '360 flip|tre flip|three sixty flip|tre;Varial flip;Hardflip;Manual;Nosegrind;5-0|five o;Smith grind|smith;Feeble grind|feeble;Crooked grind|crooks;Tailslide;Noseslide;Lipslide;Drop in;Kickturn;900;McTwist',
+ 'Impossible;Laser flip;Nollie;Fakie;Rock to fakie;Axle stall;Indy grab|indy;Melon grab|melon;Method air|method;Stalefish;Frontside air;Backside air;Casper;Primo;Caveman;No comply;Boneless;Bluntslide|blunt;Darkslide;Nose manual;Tic-tac|tic tac;Ollie north;Christ air;Rocket air;Benihana;Hippie jump',
+ 'Madonna;Body varial;Bigspin;Inward heelflip;Late flip;Pressure flip;Salad grind;Willy grind;Overcrook;Lien air;Japan air;Judo air;Airwalk;Handplant;Invert;Eggplant|egg plant;Fingerflip;1080',
+ 'Pogo;Truckstand;Hang ten;Gazelle flip;Dolphin flip|forward flip'],
+ x:{'triple axel|axel|lutz':'Figure skating.','barrel roll|tube ride|cutback':'Surfing.','backflip':'Possible, but not a skateboarding trick name.'}},
+
+{id:'figure-skating',c:'Olympics',q:'Name a figure skating jump, spin or element',t:[
+ 'Axel|triple axel;Lutz;Salchow;Toe loop;Loop;Flip',
+ 'Camel spin|camel;Sit spin;Layback spin|layback;Biellmann spin|biellmann;Death spiral;Twizzle;Scratch spin|upright spin;Spiral',
+ 'Flying camel;Spread eagle;Ina Bauer;Hydroblade|hydroblading;Waltz jump;Split jump;Euler|half loop|thoren;Lift;Throw jump|throw;Twist lift|twist;Step sequence|footwork;Choreographic sequence',
+ 'Mohawk;Choctaw;Three turn;Bracket;Rocker;Counter;Donut spin|doughnut spin;Haircutter;Cantilever;Pancake spin;Charlotte spiral',
+ 'Walley;Butterfly;Bunny hop;Tano|tano lutz;Rippon|rippon lutz;Backflip'],
+ x:{'ollie|kickflip':'Skateboarding.','quad':'Name the jump. A quad what?','slap shot|icing':'Wrong kind of ice.'}}
+];
+if (typeof BANK !== 'undefined') BANK.push(...BANK_MORE);
+
+
+</script>
+<script>
+/* DEEP BENCH engine: parsing, matching, daily selection. No DOM here. */
+/* p = yards gained. The drive starts at your own 25, so 75 yards is a touchdown. */
+const TIERS = [
+  {n:'Household Name', p:2,  e:'⬜'},
+  {n:'Starter',        p:5,  e:'🟦'},
+  {n:'Role Player',    p:9,  e:'🟨'},
+  {n:'Deep Bench',     p:12, e:'🟧'},
+  {n:'Practice Squad', p:15, e:'🟥'}
+];
+const SUFFIX = new Set(['jr','sr','ii','iii','iv']);
+
+function norm(s){
+  return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/&/g,' and ').replace(/\+/g,' plus ').replace(/['’.]/g,'')
+    .replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,'');
+}
+
+/* Edit distance where a swapped pair of letters counts as one typo. */
+function lev(a,b,max){
+  if (Math.abs(a.length-b.length) > max) return max+1;
+  let pp=null, prev=Array.from({length:b.length+1},(_,i)=>i);
+  for (let i=1;i<=a.length;i++){
+    const cur=[i]; let best=i;
+    for (let j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if (pp && i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) cur[j]=Math.min(cur[j],pp[j-2]+1);
+      if (cur[j]<best) best=cur[j];
+    }
+    if (best>max) return max+1;
+    pp=prev; prev=cur;
+  }
+  return prev[b.length];
+}
+
+/* Turn a raw prompt into {entries:[{d,tier,keys}], alias:Map, traps:Map} */
+function compile(P){
+  const entries=[], cityCount={}, surCount={};
+  P.t.forEach((str,tier)=>{
+    if(!str) return;
+    str.split(';').forEach(raw=>{
+      const parts=raw.split('|').map(s=>s.trim());
+      const head=parts[0];
+      const e={d:head.replace('^',''), tier, keys:new Set(), city:null, sur:null};
+      e.keys.add(norm(e.d));
+      if(head.includes('^')){
+        const [city,nick]=head.split('^');
+        e.keys.add(norm(nick));
+        e.city=norm(city);
+        cityCount[e.city]=(cityCount[e.city]||0)+1;
+      }
+      parts.slice(1).forEach(a=>e.keys.add(norm(a)));
+      if(P.p){
+        const toks=norm(e.d).split(' ').filter(t=>!SUFFIX.has(t));
+        if(toks.length>1){ e.sur=toks[toks.length-1]; surCount[e.sur]=(surCount[e.sur]||0)+1; }
+      }
+      entries.push(e);
+    });
+  });
+  const alias=new Map(), ambig=new Map();
+  const add=(k,i)=>{ if(!k) return; if(!alias.has(k)) alias.set(k,new Set()); alias.get(k).add(i); };
+  entries.forEach((e,i)=>{
+    e.keys.forEach(k=>add(k,i));
+    if(e.city){ if(cityCount[e.city]===1) add(e.city,i); else { if(!ambig.has(e.city)) ambig.set(e.city,[]); ambig.get(e.city).push(i);} }
+    if(e.sur){ if(surCount[e.sur]===1) add(e.sur,i); else { if(!ambig.has(e.sur)) ambig.set(e.sur,[]); ambig.get(e.sur).push(i);} }
+  });
+  const traps=new Map();
+  Object.entries(P.x||{}).forEach(([ks,msg])=>ks.split('|').forEach(k=>traps.set(norm(k),msg)));
+  return {...P, entries, alias, ambig, traps};
+}
+
+/* Every alias in the whole bank, so a real name from another list never
+   gets fuzzy-matched into this one (Bulls is not a typo of Bills). */
+function knownNames(compiled){
+  const s=new Set();
+  compiled.forEach(c=>{ c.alias.forEach((_,k)=>s.add(k)); c.traps.forEach((_,k)=>s.add(k)); });
+  return s;
+}
+
+/* Result: {ok:true, i} | {ok:false, why, msg} */
+function judge(C, input, known){
+  const n=norm(input);
+  if(!n) return {ok:false, why:'empty'};
+  const hit=C.alias.get(n);
+  if(hit){
+    if(hit.size===1) return {ok:true, i:[...hit][0]};
+    return {ok:false, why:'ambiguous', msg:'More than one answer fits that. Be more specific.'};
+  }
+  if(C.ambig.has(n)){
+    return {ok:false, why:'ambiguous', msg:'More than one fits. Add a first name or city.'};
+  }
+  if(C.traps.has(n)) return {ok:false, why:'trap', msg:C.traps.get(n)};
+  if(known && known.has(n)) return {ok:false, why:'miss'};
+  if(n.length>=5){
+    const max = n.length>=9 ? 2 : 1;
+    let best=max+1, who=new Set();
+    C.alias.forEach((set,k)=>{
+      if(k.length<4) return;
+      const d=lev(n,k,max);
+      if(d<best){ best=d; who=new Set(set); }
+      else if(d===best && d<=max) set.forEach(i=>who.add(i));
+    });
+    if(best<=max && who.size===1) return {ok:true, i:[...who][0], fuzzy:true};
+    let tbest=max+1, tmsg=null;
+    C.traps.forEach((msg,k)=>{ const d=lev(n,k,max); if(d<tbest){tbest=d;tmsg=msg;} });
+    if(tbest<=max) return {ok:false, why:'trap', msg:tmsg};
+  }
+  return {ok:false, why:'miss'};
+}
+
+/* Seeded shuffle (mulberry32) */
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr, seed){ const a=arr.slice(), r=rng(seed); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* Day number counted from launch, in the player's local time zone. */
+const LAUNCH = [2026,11,12]; // Dec 12, 2026 (month is 0-based)
+function dayIndex(d){
+  const a=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+  const b=Date.UTC(LAUNCH[0],LAUNCH[1],LAUNCH[2]);
+  return Math.round((a-b)/86400000);
+}
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* Daily set: shuffle the bank once per "season" and walk through it 7 at a
+   time, so no prompt repeats until every prompt has been used. */
+function dailyIds(bank, day, per=7){
+  const perSeason=Math.floor(bank.length/per);
+  const season=Math.floor(day/perSeason), slot=((day%perSeason)+perSeason)%perSeason;
+  const order=shuffle(bank.map(p=>p.id), 9173+season*7919);
+  return order.slice(slot*per, slot*per+per);
+}
+
+
+
+</script>
+<script>
+{
+/* ---------- config ---------- */
+const SITE_URL = '';            // your live URL, shown in shared results
+const SECONDS = 25, PER = 7, START = 25;
+const RANKS = [[0,'Three and out'],[12,'Punt team'],[25,'Past midfield'],[45,'Field goal range'],[60,'Red zone'],[75,'Touchdown']];
+/* Hook for live crowd rarity later: send each locked answer to a backend.
+   A no-op, so the game runs on any static host. */
+const onAnswer = (promptId, answer, tier) => {};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C = BANK.map(compile), BY = Object.fromEntries(C.map(c => [c.id, c])), KNOWN = knownNames(C);
+const KEY = 'deepbench.v2';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {daily:{}}; } catch(e) { return {daily:{}}; } };
+const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} };
+
+let S = null, timer = null, left = SECONDS, recentPractice = [];
+
+/* ---------- field ---------- */
+const X = y => (10 + y) / 120 * 100;               // yard line -> % across the field incl. end zones
+const lane = i => 9 + i * (70 / PER);             // % from top for play i
+const spot = p => p >= 100 ? 'End zone' : p === 50 ? 'Midfield' : p < 50 ? 'Own ' + p : 'Opp ' + (100 - p);
+$('nums').innerHTML = [10,20,30,40,50,60,70,80,90].map(y => { const n = y <= 50 ? y : 100 - y;
+  return `<span class="num b" style="left:${X(y)}%">${n}</span>`; }).join('');
+
+function drawField(animateLast){
+  const res = S ? S.res : [];
+  let p = START;
+  const segs = res.map((r, i) => {
+    const s = p; p += r.pts;
+    if (r.pts === 0) return `<div class="seg zero" style="left:${X(Math.min(s,108))}%;top:calc(${lane(i)}% - 2px)"></div>`;
+    const a = X(Math.min(s,110)), b = X(Math.min(p,110)), w = animateLast && i === res.length-1 ? 0 : b - a;
+    return `<div class="seg" data-w="${b-a}" style="left:${a}%;width:${w}%;top:${lane(i)}%;background:var(--t${r.tier})">${r.pts >= 5 ? `<b>+${r.pts}</b>` : ''}</div>`;
+  }).join('');
+  $('drive').innerHTML = segs;
+  if (animateLast) requestAnimationFrame(() => requestAnimationFrame(() => {
+    const last = $('drive').lastElementChild; if (last && last.dataset.w) last.style.width = last.dataset.w + '%';
+  }));
+  const gained = p - START, ballLane = Math.max(0, Math.min(res.length, PER) - (res.length ? 1 : 0));
+  $('ball').style.left = X(Math.min(p,108)) + '%';
+  $('ball').style.top = `calc(${lane(ballLane)}% + 3.25%)`;
+  $('los').style.left = X(Math.min(p,100)) + '%';
+  $('ltg').style.left = X(Math.min(p+10,100)) + '%';
+  $('ltg').hidden = p + 10 >= 100 || p >= 100;
+  $('hSpot').textContent = spot(Math.min(p,100));
+  $('hYds').textContent = gained;
+  $('hStat').textContent = res.length ? [[0,'Own territory'],[25,'Past midfield'],[45,'Field goal range'],[60,'Red zone'],[75,'Touchdown']].filter(([m]) => gained >= m).pop()[1] : 'Kickoff';
+  $('hPlay').textContent = `${Math.min(res.length + (S && !$('ask').hidden && S.idx < PER ? 1 : 0), PER)} of ${PER}`;
+  if (p >= 100 && animateLast && res.length && (p - res[res.length-1].pts) < 100) { const e = $('ezOpp'); e.classList.remove('td'); void e.offsetWidth; e.classList.add('td'); }
+}
+
+/* ---------- home ---------- */
+function streak(daily){
+  let n = 0; const d = new Date();
+  if (!(daily[dateKey(d)] && daily[dateKey(d)].done)) d.setDate(d.getDate()-1);
+  while (daily[dateKey(d)] && daily[dateKey(d)].done) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function showHome(){
+  stop(); S = null;
+  ['game','done'].forEach(v => $(v).hidden = true); $('home').hidden = false; $('homeBtn').hidden = true;
+  const today = new Date(), day = dayIndex(today), data = load(), rec = data.daily[dateKey(today)];
+  $('homeTitle').textContent = `Lineup #${day+1}`;
+  if (rec && rec.done) { $('homeSub').textContent = `You gained ${rec.score} yards today. A new lineup drops at midnight.`; $('playDaily').textContent = 'See today’s drive'; }
+  else if (rec && rec.res && rec.res.length) { $('homeSub').textContent = `You’re ${rec.res.length} plays into today’s drive. Pick it back up.`; $('playDaily').textContent = 'Resume today’s drive'; }
+  else { $('homeSub').textContent = today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}) + '. Seven prompts, the same for everyone today.'; $('playDaily').textContent = 'Play today’s lineup'; }
+  $('ladder').innerHTML = TIERS.map((t,i) => `<div class="rung"><b>${t.n}</b><i style="width:${t.p/15*100}%;background:var(--t${i})"></i><span>+${t.p}</span></div>`).join('');
+  const done = Object.values(data.daily).filter(r => r.done), sc = done.map(r => r.score);
+  const stat = [[done.length,'Days played'],[sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'–','Avg yards'],[sc.filter(s => s >= 75).length,'Touchdowns'],[streak(data.daily),'Streak']];
+  $('stats').innerHTML = stat.map(([v,l]) => `<div><strong>${v}</strong><small>${l}</small></div>`).join('');
+  drawField(false);
+}
+
+/* ---------- rounds ---------- */
+function startDaily(){
+  const today = new Date(), day = dayIndex(today), k = dateKey(today), rec = load().daily[k];
+  S = {mode:'daily', day, key:k, ids: dailyIds(BANK, day, PER), idx:0, res:[]};
+  if (rec && rec.ids) S.ids = rec.ids;
+  if (rec && rec.res) { S.res = rec.res; S.idx = rec.res.length; }
+  if (S.idx >= PER) return finish();
+  play();
+}
+function startPractice(){
+  const today = new Date(), rec = load().daily[dateKey(today)];
+  const avoid = new Set(recentPractice);
+  ((rec && rec.ids) || dailyIds(BANK, dayIndex(today), PER)).forEach(id => avoid.add(id));
+  let pool = BANK.map(p => p.id).filter(id => !avoid.has(id));
+  if (pool.length < PER) { recentPractice = []; pool = BANK.map(p => p.id); }
+  const ids = shuffle(pool, Math.floor(Math.random()*1e9)).slice(0, PER);
+  recentPractice = recentPractice.concat(ids).slice(-35);
+  S = {mode:'practice', ids, idx:0, res:[]};
+  play();
+}
+function play(){
+  ['home','done'].forEach(v => $(v).hidden = true); $('game').hidden = false; $('homeBtn').hidden = false;
+  ask();
+}
+function ask(){
+  const c = BY[S.ids[S.idx]];
+  $('cat').textContent = c.c;
+  $('pos').textContent = S.mode === 'daily' ? `Lineup #${S.day+1}` : 'Practice';
+  $('q').textContent = c.q;
+  $('qn').textContent = c.n || ''; $('qn').hidden = !c.n;
+  $('ask').hidden = false; $('rev').hidden = true; $('clockBox').hidden = false;
+  $('fb').textContent = ''; $('fb').className = '';
+  $('guess').value = ''; $('guess').focus({preventScroll:true});
+  drawField(false);
+  stop(); left = SECONDS; tick();
+  const end = Date.now() + SECONDS*1000;
+  timer = setInterval(() => { left = Math.max(0, (end - Date.now())/1000); tick(); if (left <= 0) lock(null, 'Delay of game.'); }, 100);
+}
+function tick(){
+  const low = left <= 7;
+  $('secs').textContent = Math.ceil(left); $('secs').classList.toggle('low', low);
+  const b = $('barI'); b.style.width = (left/SECONDS*100) + '%'; b.classList.toggle('low', low);
+}
+function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+
+function guess(e){
+  e.preventDefault();
+  if (!S || $('ask').hidden) return;
+  const c = BY[S.ids[S.idx]], v = $('guess').value, r = judge(c, v, KNOWN);
+  if (r.ok) return lock(r.i, null, r.fuzzy);
+  if (r.why === 'empty') return;
+  const g = $('guess'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); g.select();
+  $('fb').className = 'bad';
+  $('fb').textContent = r.msg ? `${v.trim()}: ${r.msg}` : `${v.trim()} isn’t on the list. Keep going.`;
+}
+
+function lock(i, why, fuzzy){
+  stop();
+  const c = BY[S.ids[S.idx]], e = i === null ? null : c.entries[i];
+  const r = {id:c.id, a: e ? e.d : null, tier: e ? e.tier : -1, pts: e ? TIERS[e.tier].p : 0};
+  S.res.push(r); S.idx++;
+  if (e) onAnswer(c.id, e.d, e.tier);
+  if (S.mode === 'daily') { const d = load(); d.daily[S.key] = {day:S.day, ids:S.ids, res:S.res, done:false}; save(d); }
+  const top = Math.max(...c.entries.map(x => x.tier));
+  const rare = shuffle(c.entries.filter(x => x.tier === top && x !== e), Date.now()).slice(0,3).map(x => x.d);
+  const box = $('revBox');
+  if (e) {
+    box.className = 'reveal'; box.style.background = `var(--t${e.tier})`;
+    box.innerHTML = `<h3>${esc(TIERS[e.tier].n)}</h3><span class="yd">+${r.pts}<small>yards</small></span>` +
+      `<p><strong>${esc(e.d)}</strong>${fuzzy ? ' (spelling fixed)' : ''}${r.pts >= 10 ? ' · First down' : ''}</p>` +
+      (e.tier < top ? `<p>Deeper on this list: ${rare.map(esc).join(', ')}.</p>` : '<p>As deep as this list goes.</p>');
+  } else {
+    box.className = 'reveal none'; box.style.background = '';
+    box.innerHTML = `<h3>${esc(why || 'Punted.')}</h3><span class="yd">0<small>yards</small></span><p>Deep cuts you could have used: ${rare.map(esc).join(', ')}.</p>`;
+  }
+  $('ask').hidden = true; $('rev').hidden = false; $('clockBox').hidden = true;
+  $('next').textContent = S.idx >= PER ? 'See the drive' : 'Next play';
+  $('next').focus({preventScroll:true});
+  drawField(true);
+}
+
+function finish(){
+  stop();
+  ['home','game'].forEach(v => $(v).hidden = true); $('done').hidden = false; $('homeBtn').hidden = false;
+  try { scrollTo({top:0, behavior:'smooth'}); } catch(e) {}
+  const total = S.res.reduce((a,r) => a+r.pts, 0);
+  const rank = RANKS.filter(([min]) => total >= min).pop()[1];
+  if (S.mode === 'daily') { const d = load(); d.daily[S.key] = {day:S.day, ids:S.ids, res:S.res, done:true, score:total}; save(d); }
+  $('doneLabel').textContent = S.mode === 'daily' ? `Lineup #${S.day+1}` : 'Practice round';
+  $('total').innerHTML = `${total}<small>yards</small>`;
+  $('rank').textContent = rank;
+  const grid = S.res.map(r => r.tier < 0 ? '⬛' : TIERS[r.tier].e).join('');
+  const head = S.mode === 'daily' ? `Deep Bench #${S.day+1}` : 'Deep Bench practice';
+  $('shareTxt').textContent = `${head} · ${total} yds · ${rank}${total >= 75 ? ' 🏈' : ''}\n${grid}` + (SITE_URL ? `\n${SITE_URL}` : '');
+  $('recap').innerHTML = S.res.map(r => {
+    const c = BY[r.id];
+    const tag = r.tier < 0 ? '<span class="tag" style="background:#55695e;color:var(--ink)">0 yds</span>' : `<span class="tag" style="background:var(--t${r.tier})">${esc(TIERS[r.tier].n)} +${r.pts}</span>`;
+    const tiers = TIERS.map((t,ti) => { const list = c.entries.filter(x => x.tier === ti).map(x => x.d); return list.length ? `<dt style="color:var(--t${ti})">${esc(t.n)} (${list.length})</dt><dd>${list.map(esc).join(', ')}</dd>` : ''; }).join('');
+    return `<div class="rc"><div class="l"><h4>${esc(c.q)}${c.n ? ` <span class="muted small">(${esc(c.n)})</span>` : ''}</h4>${tag}</div>` +
+      `<p class="you muted small">${r.a ? 'You said ' + esc(r.a) : 'No answer'}</p>` +
+      `<details><summary>All ${c.entries.length} answers</summary><dl>${tiers}</dl></details></div>`;
+  }).join('');
+  countdown();
+  drawField(false);
+}
+function countdown(){
+  if (!S || S.mode !== 'daily') { $('nextIn').textContent = ''; return; }
+  const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
+  const m = Math.round((mid - now)/60000);
+  $('nextIn').textContent = `Next lineup in ${Math.floor(m/60)}h ${m%60}m.`;
+}
+
+/* ---------- copy ---------- */
+async function copy(){
+  const t = $('shareTxt').textContent;
+  try { await navigator.clipboard.writeText(t); $('copy').textContent = 'Copied'; }
+  catch(e) { const rg = document.createRange(); rg.selectNodeContents($('shareTxt')); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); $('copy').textContent = 'Selected. Copy it.'; }
+  setTimeout(() => $('copy').textContent = 'Copy result', 2000);
+}
+
+/* ---------- wiring ---------- */
+$('f').addEventListener('submit', guess);
+$('pass').addEventListener('click', () => lock(null, 'Punted.'));
+$('next').addEventListener('click', () => S.idx >= PER ? finish() : ask());
+$('playDaily').addEventListener('click', startDaily);
+$('playPractice').addEventListener('click', startPractice);
+$('again').addEventListener('click', startPractice);
+$('toMenu').addEventListener('click', showHome);
+$('homeBtn').addEventListener('click', showHome);
+$('copy').addEventListener('click', copy);
+setInterval(() => { if (!$('done').hidden) countdown(); }, 30000);
+
+const start = snap => {
+  if (snap && snap.S && snap.S.ids) { S = snap.S; if (S.idx >= PER) finish(); else play(); }
+  else showHome();
+};
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
